@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Admin Dashboard - nongwastore</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-blush-light: #fdf5f7;
+      --bg-blush-mid: #fae8ed;
+      --surface-white: rgba(255, 255, 255, 0.96);
+      --border-blush: #eccad4;
+      --accent-main: #d9829b;
+      --accent-deep: #b85d78;
+      --accent-soft: #fdf0f4;
+      --agent-tone: #b5854b;
+      --agent-bg: #fcf7ef;
+      --agent-border: #ead5b5;
+      --text-main: #3b2f34;
+      --text-muted: #7a666e;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Quicksand', 'Mitr', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #ffffff 0%, var(--bg-blush-light) 52%, var(--bg-blush-mid) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 14px 60px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .card {
+      background: var(--surface-white);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(184, 93, 120, 0.14);
+      border: 1.5px solid #ffffff;
+      margin-bottom: 16px;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-deep);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: block;
+      color: var(--text-main);
+    }
+
+    .input-box, .textarea-box, .select-box {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-blush);
+      outline: none;
+      font-size: 13px;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .textarea-box {
+      min-height: 75px;
+      resize: vertical;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex-shrink: 0;
+      padding: 9px 12px;
+      border-radius: 16px;
+      background: #ffffff;
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-blush);
+      font-size: 12.5px;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-main), var(--accent-deep));
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .app-admin-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-blush);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .plan-stock-card {
+      background: var(--bg-blush-light);
+      border: 1.5px dashed var(--accent-main);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 18px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent-main), var(--accent-deep));
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(184, 93, 120, 0.25);
+      margin-top: 8px;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--accent-deep);
+      border: 1.5px solid var(--border-blush);
+      box-shadow: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card" id="loginBox">
+    <div class="title">Admin Dashboard - nongwastore</div>
+    <div class="field-group">
+      <label class="field-label">Username หรือ Email</label>
+      <input type="text" id="loginInputUser" class="input-box" placeholder="nongwakiki หรือ nongwarakjeno@gmail.com">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Password</label>
+      <input type="password" id="loginInputPass" class="input-box" placeholder="16112009">
+    </div>
+    <button type="button" class="btn" onclick="handleLogin()">เข้าสู่ระบบแอดมิน</button>
+  </div>
+
+  <div id="dashboardBox" class="hidden">
+    <div class="nav-tabs">
+      <button type="button" class="tab-btn active" onclick="switchAdminTab('general', this)">1. ร้านค้า</button>
+      <button type="button" class="tab-btn" onclick="switchAdminTab('apps', this)">2. สินค้า & สต็อก</button>
+      <button type="button" class="tab-btn" onclick="switchAdminTab('wallet', this)">3. เติมเงิน</button>
+      <button type="button" class="tab-btn" onclick="switchAdminTab('agents', this)">4. ตัวแทน</button>
+      <button type="button" class="tab-btn" onclick="switchAdminTab('account', this)">5. บัญชีแอดมิน</button>
+    </div>
+
+    <div class="tab-content active" id="tab-general">
+      <div class="card">
+        <div class="title">ข้อมูลโปรไฟล์ร้าน nongwastore</div>
+        <div class="field-group">
+          <label class="field-label">ชื่อร้าน</label>
+          <input type="text" id="cfgShopName" class="input-box">
+        </div>
+        <div class="field-group">
+          <label class="field-label">คำอธิบายร้าน (Bio)</label>
+          <textarea id="cfgShopBio" class="textarea-box"></textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label">URL รูปแบนเนอร์</label>
+          <input type="text" id="cfgBanner" class="input-box">
+        </div>
+        <div class="field-group">
+          <label class="field-label">URL รูปโปรไฟล์</label>
+          <input type="text" id="cfgProfile" class="input-box">
+        </div>
+        <div class="field-group">
+          <label class="field-label">URL คอนแทคแจ้งปัญหา</label>
+          <input type="text" id="cfgLineOa" class="input-box">
+        </div>
+        <div class="field-group">
+          <label class="field-label">URL เพลง (.mp3)</label>
+          <input type="text" id="cfgMusic" class="input-box">
+        </div>
+        <button type="button" class="btn" onclick="saveGeneralConfig()">บันทึกข้อมูลหน้าร้าน</button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-apps">
+      <div class="card">
+        <div class="title">จัดการสินค้า หมวดหมู่ & สต็อก</div>
+        <div id="appsListContainer"></div>
+        <button type="button" class="btn btn-secondary" onclick="addNewAppBox()">+ เพิ่มกล่องสินค้าใหม่</button>
+        <button type="button" class="btn" onclick="saveAllApps()">บันทึกรายการสินค้า & สต็อกทั้งหมด</button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-wallet">
+      <div class="card">
+        <div class="title">เติมเครดิตผู้ใช้</div>
+        <div class="field-group">
+          <label class="field-label">ชื่อผู้ใช้ (Username)</label>
+          <input type="text" id="targetUsername" class="input-box" placeholder="กรอก username">
+        </div>
+        <div class="field-group">
+          <label class="field-label">จำนวนเงินที่ต้องการเติม (บาท)</label>
+          <input type="number" id="addBalanceAmount" class="input-box" placeholder="เช่น 100">
+        </div>
+        <button type="button" class="btn" onclick="adminAddBalance()">เติมเงินเข้าระบบ</button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-agents">
+      <div class="card">
+        <div class="title">จัดการตัวแทน (เพิ่มยูส & ราคาตัวแทน)</div>
+        <div class="field-group">
+          <label class="field-label">Username ของตัวแทน</label>
+          <input type="text" id="targetAgentUsername" class="input-box" placeholder="กรอก username">
+        </div>
+        <div class="field-group">
+          <label class="field-label">อีเมล (กรณีสร้างยูสตัวแทนใหม่)</label>
+          <input type="email" id="targetAgentEmail" class="input-box" placeholder="ไม่บังคับหากมีบัญชีอยู่แล้ว">
+        </div>
+        <div class="field-group">
+          <label class="field-label">รหัสผ่าน (กรณีสร้างยูสตัวแทนใหม่)</label>
+          <input type="password" id="targetAgentPassword" class="input-box" placeholder="ไม่บังคับหากมีบัญชีอยู่แล้ว">
+        </div>
+        <button type="button" class="btn" onclick="grantAgentRole()">+ เพิ่ม / แต่งตั้งเป็นตัวแทน (ได้ราคาตัวแทน)</button>
+        <h4 style="font-size:13.5px; font-weight:700; color:var(--accent-deep); margin:18px 0 8px;">รายชื่อตัวแทนปัจจุบัน:</h4>
+        <div id="agentsListContainer"></div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-account">
+      <div class="card">
+        <div class="title">บัญชีแอดมิน</div>
+        <div class="field-group">
+          <label class="field-label">Username แอดมิน</label>
+          <input type="text" id="newAdminUser" class="input-box">
+        </div>
+        <div class="field-group">
+          <label class="field-label">อีเมลแอดมิน</label>
+          <input type="email" id="newAdminEmail" class="input-box">
+        </div>
+        <div class="field-group">
+          <label class="field-label">รหัสผ่านใหม่</label>
+          <input type="password" id="newAdminPass" class="input-box" placeholder="ปล่อยว่างหากไม่เปลี่ยน">
+        </div>
+        <button type="button" class="btn" onclick="updateAdminCredentials()">บันทึกข้อมูลแอดมิน</button>
+        <button type="button" class="btn btn-secondary" onclick="logout()">ออกจากระบบ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCkcPDpXEX4Hopb8d7qJu1UypTKXEC0rqw",
+    authDomain: "butterbear-d2afd.firebaseapp.com",
+    projectId: "butterbear-d2afd",
+    storageBucket: "butterbear-d2afd.firebasestorage.app",
+    messagingSenderId: "721696079994",
+    appId: "1:721696079994:web:e1cf38eb821aae3561bbc3",
+    measurementId: "G-GBTV8DVBR3"
+  };
+
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  const DB_SITE = "nongwa_site";
+  const DB_APPS = "nongwa_apps";
+  const DB_USERS = "nongwa_users";
+  const FORM_SEPARATOR = "\n===\n";
+
+  let adminUser = "nongwakiki";
+  let adminEmail = "nongwarakjeno@gmail.com";
+  let adminPass = "16112009";
+  let appsEditData = [];
+
+  async function ensureAdminUserExists() {
+    const adminRef = db.collection(DB_USERS).doc(adminUser);
+    const snap = await adminRef.get();
+    if (!snap.exists) {
+      await adminRef.set({
+        username: adminUser,
+        email: adminEmail,
+        password: adminPass,
+        balance: 99999,
+        role: "admin",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    } else {
+      await adminRef.update({
+        role: "admin",
+        email: adminEmail,
+        password: adminPass
+      });
+    }
+  }
+
+  async function handleLogin() {
+    const inputVal = document.getElementById("loginInputUser").value.trim().toLowerCase();
+    const p = document.getElementById("loginInputPass").value.trim();
+
+    const isMatch = (inputVal === adminUser.toLowerCase() || inputVal === adminEmail.toLowerCase()) && (p === adminPass);
+    if (isMatch) {
+      await ensureAdminUserExists();
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("dashboardBox").classList.remove("hidden");
+      loadAllAdminData();
+      listenAgentsList();
+    } else {
+      alert("Username, Email หรือ Password ไม่ถูกต้อง");
+    }
+  }
+
+  function switchAdminTab(name, btnEl) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    document.getElementById(`tab-${name}`).classList.add("active");
+  }
+
+  function loadAllAdminData() {
+    db.collection(DB_SITE).doc("config").get().then(doc => {
+      const d = doc.exists ? doc.data() : {};
+      document.getElementById("cfgShopName").value = d.shopName || "nongwastore";
+      document.getElementById("cfgShopBio").value = d.shopBio || "welcome to nongwastore ♡";
+      document.getElementById("cfgBanner").value = d.bannerImg || "https://files.catbox.moe/b0y22y.gif";
+      document.getElementById("cfgProfile").value = d.profileImg || "https://files.catbox.moe/vps7f3.jpeg";
+      document.getElementById("cfgLineOa").value = d.lineOaUrl || "https://lin.ee/5PV9gJz";
+      document.getElementById("cfgMusic").value = d.musicUrl || "";
+    });
+
+    document.getElementById("newAdminUser").value = adminUser;
+    document.getElementById("newAdminEmail").value = adminEmail;
+
+    db.collection(DB_APPS).orderBy("order", "asc").get().then(snap => {
+      appsEditData = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      renderAppsEditor();
+    });
+  }
+
+  function renderAppsEditor() {
+    const box = document.getElementById("appsListContainer");
+    box.innerHTML = "";
+
+    appsEditData.forEach((app, aIdx) => {
+      const card = document.createElement("div");
+      card.className = "app-admin-card";
+
+      let plansHtml = "";
+      (app.plans || []).forEach((p, pIdx) => {
+        const stockArr = Array.isArray(p.stock) ? p.stock : [];
+        const stockStr = stockArr.join(FORM_SEPARATOR);
+        const slotOptions = stockArr.length
+          ? stockArr.map((item, sIdx) => `<option value="${sIdx}">สต็อกที่ ${sIdx + 1} (${String(item).split("\n")[0].slice(0, 24)})</option>`).join("")
+          : `<option value="">ยังไม่มีรายการสต็อก</option>`;
+
+        plansHtml += `
+          <div class="plan-stock-card">
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+              <input type="text" class="input-box" value="${escapeAttr(p.sku || "")}" style="flex:1; font-weight:700;" placeholder="รหัสสต็อก" oninput="appsEditData[${aIdx}].plans[${pIdx}].sku=this.value">
+              <input type="text" class="input-box" value="${escapeAttr(p.name)}" style="flex:2;" placeholder="ชื่อแพ็กเกจ" oninput="appsEditData[${aIdx}].plans[${pIdx}].name=this.value">
+              <button type="button" style="background:#fce7f3; border:none; color:var(--accent-deep); border-radius:10px; padding:0 10px; cursor:pointer; font-weight:700;" onclick="removePlan(${aIdx}, ${pIdx})">✕</button>
+            </div>
+
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              <input type="number" class="input-box" value="${p.price || 0}" style="flex:1;" placeholder="ราคาปกติ" oninput="appsEditData[${aIdx}].plans[${pIdx}].price=parseFloat(this.value)||0">
+              <input type="number" class="input-box" value="${p.agentPrice || 0}" style="flex:1; border-color:var(--agent-border); background:var(--agent-bg);" placeholder="ราคาตัวแทน" oninput="appsEditData[${aIdx}].plans[${pIdx}].agentPrice=parseFloat(this.value)||0">
+              <input type="number" class="input-box" value="${p.cost || 0}" style="flex:1;" placeholder="ต้นทุน" oninput="appsEditData[${aIdx}].plans[${pIdx}].cost=parseFloat(this.value)||0">
+            </div>
+
+            <div style="margin-bottom:8px;">
+              <label style="font-size:11.5px; font-weight:700; color:var(--accent-deep); display:block; margin-bottom:2px;">เลือกดูเลขสต็อก</label>
+              <select class="select-box" style="margin-bottom:6px;" onchange="previewStockSlot(${aIdx}, ${pIdx}, this.value)">${slotOptions}</select>
+              <textarea id="slot-preview-${aIdx}-${pIdx}" class="textarea-box" style="font-size:11.5px; min-height:54px;" placeholder="รายละเอียดของเลขสต็อกที่เลือก" oninput="updateSingleSlot(${aIdx}, ${pIdx}, this.value)">${escapeText(stockArr[0] || "")}</textarea>
+            </div>
+
+            <div style="margin-bottom:8px;">
+              <label style="font-size:11.5px; font-weight:700; color:var(--text-main); display:block; margin-bottom:2px;">ข้อความแนบเพิ่มเติม</label>
+              <textarea class="textarea-box" style="font-size:11.5px; min-height:56px;" oninput="appsEditData[${aIdx}].plans[${pIdx}].storeTemplate=this.value">${escapeText(p.storeTemplate || "")}</textarea>
+            </div>
+
+            <div>
+              <label style="font-size:11.5px; font-weight:700; color:var(--accent-deep); display:block; margin-bottom:2px;">ช่องใส่สต็อกทั้งหมด (คั่นแต่ละชิ้นด้วย ===)</label>
+              <textarea id="all-stock-${aIdx}-${pIdx}" class="textarea-box" style="font-size:11.5px; font-family:monospace; min-height:76px;" oninput="updateStock(${aIdx}, ${pIdx}, this.value)">${escapeText(stockStr)}</textarea>
+            </div>
+
+            <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">
+              คงเหลือในสต็อก: <strong style="color:var(--accent-deep); font-size:12px;">${stockArr.length}</strong> ชิ้น
+            </div>
+          </div>
+        `;
+      });
+
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="color:var(--accent-deep);">สินค้าที่ ${aIdx + 1}</strong>
+          <button type="button" style="background:#fce7f3; border:none; color:var(--accent-deep); border-radius:10px; padding:4px 8px; font-size:12px; cursor:pointer; font-weight:700;" onclick="deleteApp(${aIdx})">ลบสินค้า</button>
+        </div>
+        <div class="field-group">
+          <label class="field-label">ชื่อสินค้า</label>
+          <input type="text" class="input-box" value="${escapeAttr(app.name)}" oninput="appsEditData[${aIdx}].name=this.value">
+        </div>
+        <div class="field-group">
+          <label class="field-label">URL รูปปก</label>
+          <input type="text" class="input-box" value="${escapeAttr(app.thumb)}" oninput="appsEditData[${aIdx}].thumb=this.value">
+        </div>
+        <div class="field-group">
+          <label class="field-label">คำอธิบายสินค้า</label>
+          <input type="text" class="input-box" value="${escapeAttr(app.desc || "")}" oninput="appsEditData[${aIdx}].desc=this.value">
+        </div>
+        <div class="field-group">
+          <label class="field-label">หมวดหมู่สินค้า</label>
+          <input type="text" class="input-box" value="${escapeAttr(app.category || "ทั่วไป")}" oninput="appsEditData[${aIdx}].category=this.value">
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <div style="flex:1;">
+            <label class="field-label">ป้ายแท็ก</label>
+            <select class="select-box" onchange="onTagChange(${aIdx}, this.value)">
+              <option value="" ${!app.tag ? "selected" : ""}>ไม่มี</option>
+              <option value="sale" ${app.tag === "sale" ? "selected" : ""}>ลดราคา (%)</option>
+              <option value="hot" ${app.tag === "hot" ? "selected" : ""}>ยอดฮิต</option>
+              <option value="pop" ${app.tag === "pop" ? "selected" : ""}>แนะนำ</option>
+            </select>
+          </div>
+          <div style="flex:1; display:${app.tag === "sale" ? "block" : "none"};" id="discount-box-${aIdx}">
+            <label class="field-label">ลดกี่เปอร์เซ็นต์ (%)</label>
+            <input type="number" class="input-box" value="${app.discountPercent || ""}" oninput="appsEditData[${aIdx}].discountPercent=parseFloat(this.value)||0">
+          </div>
+        </div>
+        ${plansHtml}
+        <button type="button" class="btn btn-secondary" style="padding:8px; font-size:12px; margin-top:8px;" onclick="addPlanToApp(${aIdx})">+ เพิ่มแพ็กเกจ</button>
+      `;
+      box.appendChild(card);
+    });
+  }
+
+  let activeSlotIndexMap = {};
+  function previewStockSlot(aIdx, pIdx, val) {
+    const idx = parseInt(val, 10);
+    if (isNaN(idx)) return;
+    activeSlotIndexMap[`${aIdx}_${pIdx}`] = idx;
+    const stockArr = appsEditData[aIdx].plans[pIdx].stock || [];
+    const ta = document.getElementById(`slot-preview-${aIdx}-${pIdx}`);
+    if (ta) ta.value = stockArr[idx] || "";
+  }
+
+  function updateSingleSlot(aIdx, pIdx, val) {
+    const key = `${aIdx}_${pIdx}`;
+    const idx = activeSlotIndexMap[key] !== undefined ? activeSlotIndexMap[key] : 0;
+    const stockArr = appsEditData[aIdx].plans[pIdx].stock || [];
+    if (stockArr.length === 0) stockArr.push(val);
+    else stockArr[idx] = val;
+    appsEditData[aIdx].plans[pIdx].stock = stockArr;
+    const allTa = document.getElementById(`all-stock-${aIdx}-${pIdx}`);
+    if (allTa) allTa.value = stockArr.join(FORM_SEPARATOR);
+  }
+
+  function onTagChange(aIdx, val) {
+    appsEditData[aIdx].tag = val;
+    const discountInputBox = document.getElementById(`discount-box-${aIdx}`);
+    if (val === "sale") {
+      discountInputBox.style.display = "block";
+    } else {
+      discountInputBox.style.display = "none";
+      appsEditData[aIdx].discountPercent = 0;
+    }
+  }
+
+  function updateStock(aIdx, pIdx, text) {
+    if (!text || !text.trim()) {
+      appsEditData[aIdx].plans[pIdx].stock = [];
+      return;
+    }
+    appsEditData[aIdx].plans[pIdx].stock = text.split(/\n?===\n?/).map(s => s.trim()).filter(s => s.length > 0);
+  }
+
+  function addPlanToApp(aIdx) {
+    if (!appsEditData[aIdx].plans) appsEditData[aIdx].plans = [];
+    appsEditData[aIdx].plans.push({
+      sku: `#SKU-${appsEditData[aIdx].plans.length + 1}`,
+      name: "แพ็กเกจใหม่",
+      price: 50,
+      agentPrice: 40,
+      cost: 30,
+      storeTemplate: "",
+      stock: []
+    });
+    renderAppsEditor();
+  }
+
+  function removePlan(aIdx, pIdx) {
+    appsEditData[aIdx].plans.splice(pIdx, 1);
+    renderAppsEditor();
+  }
+
+  function addNewAppBox() {
+    appsEditData.push({
+      name: "สินค้าใหม่",
+      thumb: "https://files.catbox.moe/vps7f3.jpeg",
+      desc: "",
+      category: "ทั่วไป",
+      tag: "",
+      discountPercent: 0,
+      order: appsEditData.length,
+      plans: [{
+        sku: "#SKU-01",
+        name: "30 วัน",
+        price: 50,
+        agentPrice: 40,
+        cost: 30,
+        storeTemplate: "",
+        stock: []
+      }]
+    });
+    renderAppsEditor();
+  }
+
+  function deleteApp(aIdx) {
+    if (confirm("ต้องการลบสินค้านี้ใช่หรือไม่")) {
+      appsEditData.splice(aIdx, 1);
+      renderAppsEditor();
+    }
+  }
+
+  async function saveAllApps() {
+    const batch = db.batch();
+    const snap = await db.collection(DB_APPS).get();
+    snap.docs.forEach(d => batch.delete(d.ref));
+
+    appsEditData.forEach((app, idx) => {
+      const ref = db.collection(DB_APPS).doc(`app_${idx}`);
+      batch.set(ref, {
+        name: app.name || "สินค้า",
+        thumb: app.thumb || "",
+        desc: app.desc || "",
+        category: (app.category && app.category.trim()) ? app.category.trim() : "ทั่วไป",
+        tag: app.tag || "",
+        discountPercent: parseFloat(app.discountPercent) || 0,
+        order: idx,
+        plans: app.plans || []
+      });
+    });
+
+    await batch.commit();
+    alert("บันทึกสินค้าและสต็อกเรียบร้อยแล้ว");
+  }
+
+  async function saveGeneralConfig() {
+    const payload = {
+      shopName: document.getElementById("cfgShopName").value.trim(),
+      shopBio: document.getElementById("cfgShopBio").value.trim(),
+      bannerImg: document.getElementById("cfgBanner").value.trim(),
+      profileImg: document.getElementById("cfgProfile").value.trim(),
+      lineOaUrl: document.getElementById("cfgLineOa").value.trim(),
+      musicUrl: document.getElementById("cfgMusic").value.trim(),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    await db.collection(DB_SITE).doc("config").set(payload, { merge: true });
+    alert("บันทึกข้อมูลหน้าร้านเรียบร้อยแล้ว");
+  }
+
+  async function adminAddBalance() {
+    const uName = document.getElementById("targetUsername").value.trim();
+    const amount = parseFloat(document.getElementById("addBalanceAmount").value.trim());
+    if (!uName || isNaN(amount)) return alert("กรอกข้อมูลให้ครบถ้วน");
+
+    const uRef = db.collection(DB_USERS).doc(uName);
+    const snap = await uRef.get();
+    if (!snap.exists) return alert(`ไม่พบผู้ใช้ "${uName}"`);
+
+    const newBal = parseFloat(snap.data().balance || 0) + amount;
+    await uRef.update({ balance: newBal });
+    alert(`เติมเงินให้ "${uName}" สำเร็จ +฿${amount.toFixed(2)} (ยอดคงเหลือ ฿${newBal.toFixed(2)})`);
+    document.getElementById("addBalanceAmount").value = "";
+  }
+
+  async function grantAgentRole() {
+    const uName = document.getElementById("targetAgentUsername").value.trim();
+    const email = document.getElementById("targetAgentEmail").value.trim().toLowerCase();
+    const password = document.getElementById("targetAgentPassword").value.trim();
+
+    if (!uName) return alert("กรุณากรอก Username ของตัวแทน");
+
+    const uRef = db.collection(DB_USERS).doc(uName);
+    const snap = await uRef.get();
+
+    if (!snap.exists) {
+      if (!email || !password) {
+        return alert("ไม่พบยูสนี้ในระบบ กรุณากรอกอีเมลและรหัสผ่านเพื่อสร้างยูสตัวแทนใหม่");
+      }
+      await uRef.set({
+        username: uName,
+        email: email,
+        password: password,
+        balance: 0,
+        role: "agent",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      alert(`สร้างยูสตัวแทน "${uName}" สำเร็จแล้ว`);
+    } else {
+      const updates = { role: "agent" };
+      if (email) updates.email = email;
+      if (password) updates.password = password;
+      await uRef.update(updates);
+      alert(`แต่งตั้ง "${uName}" เป็นตัวแทนเรียบร้อยแล้ว`);
+    }
+
+    document.getElementById("targetAgentUsername").value = "";
+    document.getElementById("targetAgentEmail").value = "";
+    document.getElementById("targetAgentPassword").value = "";
+  }
+
+  function listenAgentsList() {
+    db.collection(DB_USERS).where("role", "==", "agent").onSnapshot(snap => {
+      const box = document.getElementById("agentsListContainer");
+      box.innerHTML = "";
+      if (snap.empty) {
+        box.innerHTML = `<p style="font-size:12px; color:var(--text-muted);">ยังไม่มีตัวแทนในระบบ</p>`;
+        return;
+      }
+      snap.forEach(doc => {
+        const d = doc.data();
+        const div = document.createElement("div");
+        div.style = "background:#fff; border:1px solid var(--border-blush); border-radius:12px; padding:10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;";
+        div.innerHTML = `
+          <div>
+            <strong style="color:var(--agent-tone); font-size:13px;">${escapeText(d.username)}</strong>
+            <div style="font-size:11px; color:var(--text-muted);">คงเหลือ: ฿${parseFloat(d.balance || 0).toFixed(2)}</div>
+          </div>
+          <button type="button" style="background:#fce7f3; border:none; color:var(--accent-deep); border-radius:8px; padding:4px 8px; font-size:11px; cursor:pointer; font-weight:700;" onclick="revokeAgentRole('${escapeAttr(doc.id)}')">ปลดยศ</button>
+        `;
+        box.appendChild(div);
+      });
+    });
+  }
+
+  async function revokeAgentRole(docId) {
+    await db.collection(DB_USERS).doc(docId).update({ role: "user" });
+  }
+
+  async function updateAdminCredentials() {
+    const newU = document.getElementById("newAdminUser").value.trim();
+    const newE = document.getElementById("newAdminEmail").value.trim().toLowerCase();
+    const newP = document.getElementById("newAdminPass").value.trim();
+    if (!newU || !newE) return alert("กรอกข้อมูลให้ครบ");
+
+    adminUser = newU;
+    adminEmail = newE;
+    if (newP) adminPass = newP;
+
+    await ensureAdminUserExists();
+    alert("อัปเดตข้อมูลแอดมินเรียบร้อยแล้ว");
+  }
+
+  function logout() {
+    location.reload();
+  }
+
+  function escapeText(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function escapeAttr(str) {
+    return escapeText(str).replace(/"/g, "&quot;");
+  }
+</script>
+</body>
+</html>
