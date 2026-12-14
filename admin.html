@@ -78,6 +78,14 @@
       color: var(--text-main);
     }
 
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: block;
+      line-height: 1.45;
+    }
+
     .input-box, .textarea-box, .select-box {
       width: 100%;
       padding: 10px 12px;
@@ -148,6 +156,18 @@
       margin-top: 10px;
     }
 
+    .agent-item-card {
+      background: #ffffff;
+      border: 1px solid var(--border-blush);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
     .btn {
       width: 100%;
       padding: 12px;
@@ -180,12 +200,14 @@
   <div class="card" id="loginBox">
     <div class="title">Admin Dashboard - nongwastore</div>
     <div class="field-group">
-      <label class="field-label">Username หรือ Email</label>
-      <input type="text" id="loginInputUser" class="input-box" placeholder=กรอกชื่อผู้ใช้ หรือ อีเมล">
+      <label class="field-label">ชื่อบัญชีเข้าสู่ระบบผู้ดูแล</label>
+      <span class="field-hint">ช่องสำหรับพิมพ์ชื่อบัญชีผู้ดูแลระบบเพื่อเข้าใช้งานหน้าหลังบ้าน</span>
+      <input type="text" id="loginInputUser" class="input-box" autocomplete="off" placeholder="กรอกชื่อบัญชีผู้ดูแล">
     </div>
     <div class="field-group">
-      <label class="field-label">Password</label>
-      <input type="password" id="loginInputPass" class="input-box" placeholder=กรอกรหัสผ่าน">
+      <label class="field-label">รหัสผ่านเข้าสู่ระบบผู้ดูแล</label>
+      <span class="field-hint">ช่องสำหรับพิมพ์รหัสผ่านผู้ดูแลระบบ</span>
+      <input type="password" id="loginInputPass" class="input-box" autocomplete="off" placeholder="กรอกรหัสผ่านผู้ดูแล">
     </div>
     <button type="button" class="btn" onclick="handleLogin()">เข้าสู่ระบบแอดมิน</button>
   </div>
@@ -193,9 +215,9 @@
   <div id="dashboardBox" class="hidden">
     <div class="nav-tabs">
       <button type="button" class="tab-btn active" onclick="switchAdminTab('general', this)">1. ร้านค้า</button>
-      <button type="button" class="tab-btn" onclick="switchAdminTab('apps', this)">2. สินค้า & สต็อก</button>
+      <button type="button" class="tab-btn" onclick="switchAdminTab('apps', this)">2. แอพ & สต็อก</button>
       <button type="button" class="tab-btn" onclick="switchAdminTab('wallet', this)">3. เติมเงิน</button>
-      <button type="button" class="tab-btn" onclick="switchAdminTab('agents', this)">4. ตัวแทน</button>
+      <button type="button" class="tab-btn" onclick="switchAdminTab('agents', this)">4. ยศตัวแทน</button>
       <button type="button" class="tab-btn" onclick="switchAdminTab('account', this)">5. บัญชีแอดมิน</button>
     </div>
 
@@ -204,26 +226,32 @@
         <div class="title">ข้อมูลโปรไฟล์ร้าน nongwastore</div>
         <div class="field-group">
           <label class="field-label">ชื่อร้าน</label>
+          <span class="field-hint">ข้อความชื่อร้านที่จะแสดงบนหน้าเว็บหลัก</span>
           <input type="text" id="cfgShopName" class="input-box">
         </div>
         <div class="field-group">
           <label class="field-label">คำอธิบายร้าน (Bio)</label>
+          <span class="field-hint">ข้อความต้อนรับหรือกติการ้านใต้ชื่อร้าน</span>
           <textarea id="cfgShopBio" class="textarea-box"></textarea>
         </div>
         <div class="field-group">
           <label class="field-label">URL รูปแบนเนอร์</label>
+          <span class="field-hint">ลิงก์รูปภาพหรือ GIF ส่วนหัวร้าน</span>
           <input type="text" id="cfgBanner" class="input-box">
         </div>
         <div class="field-group">
           <label class="field-label">URL รูปโปรไฟล์</label>
+          <span class="field-hint">ลิงก์รูปโปรไฟล์วงกลมของร้าน</span>
           <input type="text" id="cfgProfile" class="input-box">
         </div>
         <div class="field-group">
           <label class="field-label">URL คอนแทคแจ้งปัญหา</label>
+          <span class="field-hint">ลิงก์ติดต่อแอดมิน เช่น ลิงก์ LINE เมื่อกดปุ่มแจ้งปัญหา</span>
           <input type="text" id="cfgLineOa" class="input-box">
         </div>
         <div class="field-group">
           <label class="field-label">URL เพลง (.mp3)</label>
+          <span class="field-hint">ลิงก์ไฟล์เสียง .mp3 ที่เล่นเมื่อแตะหน้าเว็บ</span>
           <input type="text" id="cfgMusic" class="input-box">
         </div>
         <button type="button" class="btn" onclick="saveGeneralConfig()">บันทึกข้อมูลหน้าร้าน</button>
@@ -244,10 +272,12 @@
         <div class="title">เติมเครดิตผู้ใช้</div>
         <div class="field-group">
           <label class="field-label">ชื่อผู้ใช้ (Username)</label>
+          <span class="field-hint">กรอกชื่อบัญชีผู้ใช้ของลูกค้าที่ต้องการเติมเงินให้</span>
           <input type="text" id="targetUsername" class="input-box" placeholder="กรอก username">
         </div>
         <div class="field-group">
           <label class="field-label">จำนวนเงินที่ต้องการเติม (บาท)</label>
+          <span class="field-hint">กรอกจำนวนเงินเป็นตัวเลขที่จะบวกเพิ่มเข้ากระเป๋า</span>
           <input type="number" id="addBalanceAmount" class="input-box" placeholder="เช่น 100">
         </div>
         <button type="button" class="btn" onclick="adminAddBalance()">เติมเงินเข้าระบบ</button>
@@ -256,21 +286,20 @@
 
     <div class="tab-content" id="tab-agents">
       <div class="card">
-        <div class="title">จัดการตัวแทน (เพิ่มยูส & ราคาตัวแทน)</div>
+        <div class="title">จัดการยศตัวแทนจำหน่าย</div>
         <div class="field-group">
-          <label class="field-label">Username ของตัวแทน</label>
-          <input type="text" id="targetAgentUsername" class="input-box" placeholder="กรอก username">
+          <label class="field-label">พิมพ์ชื่อผู้ใช้ (Username) ที่ต้องการปรับยศเป็นตัวแทน</label>
+          <span class="field-hint">กรอก username ลูกค้าเดิมเพื่อปรับยศ หรือกรอกชื่อใหม่เพื่อสร้างบัญชีตัวแทน</span>
+          <input type="text" id="targetAgentUsername" class="input-box" placeholder="กรอก username ลูกค้า">
         </div>
         <div class="field-group">
-          <label class="field-label">อีเมล (กรณีสร้างยูสตัวแทนใหม่)</label>
-          <input type="email" id="targetAgentEmail" class="input-box" placeholder="ไม่บังคับหากมีบัญชีอยู่แล้ว">
+          <label class="field-label">รหัสผ่านสำหรับยูสตัวแทนใหม่</label>
+          <span class="field-hint">กรอกเฉพาะกรณีสร้างยูสตัวแทนใหม่ที่ยังไม่มีในระบบ (หากมีบัญชีอยู่แล้วเว้นว่างได้)</span>
+          <input type="password" id="targetAgentPassword" class="input-box" autocomplete="off" placeholder="เว้นว่างได้หากมี username นี้แล้ว">
         </div>
-        <div class="field-group">
-          <label class="field-label">รหัสผ่าน (กรณีสร้างยูสตัวแทนใหม่)</label>
-          <input type="password" id="targetAgentPassword" class="input-box" placeholder="ไม่บังคับหากมีบัญชีอยู่แล้ว">
-        </div>
-        <button type="button" class="btn" onclick="grantAgentRole()">+ เพิ่ม / แต่งตั้งเป็นตัวแทน (ได้ราคาตัวแทน)</button>
-        <h4 style="font-size:13.5px; font-weight:700; color:var(--accent-deep); margin:18px 0 8px;">รายชื่อตัวแทนปัจจุบัน:</h4>
+        <button type="button" class="btn" onclick="grantAgentRole()">+ แต่งตั้งเป็นตัวแทน (ได้ราคาตัวแทนทันที)</button>
+
+        <h4 style="font-size:13.5px; font-weight:700; color:var(--accent-deep); margin:18px 0 8px;">รายชื่อตัวแทนในระบบปัจจุบัน:</h4>
         <div id="agentsListContainer"></div>
       </div>
     </div>
@@ -280,15 +309,18 @@
         <div class="title">บัญชีแอดมิน</div>
         <div class="field-group">
           <label class="field-label">Username แอดมิน</label>
-          <input type="text" id="newAdminUser" class="input-box">
+          <span class="field-hint">ชื่อบัญชีสำหรับเข้าสู่ระบบหลังบ้าน</span>
+          <input type="text" id="newAdminUser" class="input-box" autocomplete="off">
         </div>
         <div class="field-group">
-          <label class="field-label">อีเมลแอดมิน</label>
-          <input type="email" id="newAdminEmail" class="input-box">
+          <label class="field-label">อีเมลสำหรับผูกบัญชีผู้ดูแล</label>
+          <span class="field-hint">ช่องสำหรับกรอกหรืออัปเดตอีเมลบัญชีผู้ดูแลในฐานข้อมูล</span>
+          <input type="email" id="newAdminEmail" class="input-box" autocomplete="off" placeholder="กรอกอีเมลหากต้องการเปลี่ยน">
         </div>
         <div class="field-group">
           <label class="field-label">รหัสผ่านใหม่</label>
-          <input type="password" id="newAdminPass" class="input-box" placeholder="ปล่อยว่างหากไม่เปลี่ยน">
+          <span class="field-hint">กรอกรหัสผ่านใหม่หากต้องการเปลี่ยน (ปล่อยว่างไว้หากใช้รหัสเดิม)</span>
+          <input type="password" id="newAdminPass" class="input-box" autocomplete="off" placeholder="ปล่อยว่างหากไม่เปลี่ยน">
         </div>
         <button type="button" class="btn" onclick="updateAdminCredentials()">บันทึกข้อมูลแอดมิน</button>
         <button type="button" class="btn btn-secondary" onclick="logout()">ออกจากระบบ</button>
@@ -320,6 +352,7 @@
   let adminEmail = "nongwarakjeno@gmail.com";
   let adminPass = "16112009";
   let appsEditData = [];
+  let activeSlotIndexMap = {};
 
   async function ensureAdminUserExists() {
     const adminRef = db.collection(DB_USERS).doc(adminUser);
@@ -354,7 +387,7 @@
       loadAllAdminData();
       listenAgentsList();
     } else {
-      alert("Username, Email หรือ Password ไม่ถูกต้อง");
+      alert("ข้อมูลเข้าสู่ระบบแอดมินไม่ถูกต้อง");
     }
   }
 
@@ -373,11 +406,12 @@
       document.getElementById("cfgBanner").value = d.bannerImg || "https://files.catbox.moe/b0y22y.gif";
       document.getElementById("cfgProfile").value = d.profileImg || "https://files.catbox.moe/vps7f3.jpeg";
       document.getElementById("cfgLineOa").value = d.lineOaUrl || "https://lin.ee/5PV9gJz";
-      document.getElementById("cfgMusic").value = d.musicUrl || "";
+      document.getElementById("cfgMusic").value = d.musicUrl || "https://files.catbox.moe/6d22m4.mp3";
     });
 
     document.getElementById("newAdminUser").value = adminUser;
-    document.getElementById("newAdminEmail").value = adminEmail;
+    document.getElementById("newAdminEmail").value = "";
+    document.getElementById("newAdminPass").value = "";
 
     db.collection(DB_APPS).orderBy("order", "asc").get().then(snap => {
       appsEditData = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -397,38 +431,61 @@
       (app.plans || []).forEach((p, pIdx) => {
         const stockArr = Array.isArray(p.stock) ? p.stock : [];
         const stockStr = stockArr.join(FORM_SEPARATOR);
+        const currentSlotIdx = activeSlotIndexMap[`${aIdx}_${pIdx}`] || 0;
         const slotOptions = stockArr.length
-          ? stockArr.map((item, sIdx) => `<option value="${sIdx}">สต็อกที่ ${sIdx + 1} (${String(item).split("\n")[0].slice(0, 24)})</option>`).join("")
-          : `<option value="">ยังไม่มีรายการสต็อก</option>`;
+          ? stockArr.map((item, sIdx) => `<option value="${sIdx}" ${sIdx === currentSlotIdx ? "selected" : ""}>เลขสต็อก #${sIdx + 1} (${String(item).split("\n")[0].slice(0, 22)})</option>`).join("")
+          : `<option value="">ยังไม่มีเลขสต็อก</option>`;
 
         plansHtml += `
           <div class="plan-stock-card">
-            <div style="display:flex; gap:6px; margin-bottom:6px;">
-              <input type="text" class="input-box" value="${escapeAttr(p.sku || "")}" style="flex:1; font-weight:700;" placeholder="รหัสสต็อก" oninput="appsEditData[${aIdx}].plans[${pIdx}].sku=this.value">
-              <input type="text" class="input-box" value="${escapeAttr(p.name)}" style="flex:2;" placeholder="ชื่อแพ็กเกจ" oninput="appsEditData[${aIdx}].plans[${pIdx}].name=this.value">
-              <button type="button" style="background:#fce7f3; border:none; color:var(--accent-deep); border-radius:10px; padding:0 10px; cursor:pointer; font-weight:700;" onclick="removePlan(${aIdx}, ${pIdx})">✕</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:12.5px; color:var(--accent-deep);">แพ็กเกจที่ ${pIdx + 1}</strong>
+              <button type="button" style="background:#fce7f3; border:none; color:var(--accent-deep); border-radius:10px; padding:3px 9px; cursor:pointer; font-weight:700; font-size:11.5px;" onclick="removePlan(${aIdx}, ${pIdx})">ลบแพ็กเกจ</button>
             </div>
 
             <div style="display:flex; gap:6px; margin-bottom:8px;">
-              <input type="number" class="input-box" value="${p.price || 0}" style="flex:1;" placeholder="ราคาปกติ" oninput="appsEditData[${aIdx}].plans[${pIdx}].price=parseFloat(this.value)||0">
-              <input type="number" class="input-box" value="${p.agentPrice || 0}" style="flex:1; border-color:var(--agent-border); background:var(--agent-bg);" placeholder="ราคาตัวแทน" oninput="appsEditData[${aIdx}].plans[${pIdx}].agentPrice=parseFloat(this.value)||0">
-              <input type="number" class="input-box" value="${p.cost || 0}" style="flex:1;" placeholder="ต้นทุน" oninput="appsEditData[${aIdx}].plans[${pIdx}].cost=parseFloat(this.value)||0">
+              <div style="flex:1;">
+                <span class="field-hint">รหัสสต็อก (SKU)</span>
+                <input type="text" class="input-box" value="${escapeAttr(p.sku || "")}" style="font-weight:700;" placeholder="เช่น #01" oninput="appsEditData[${aIdx}].plans[${pIdx}].sku=this.value">
+              </div>
+              <div style="flex:2;">
+                <span class="field-hint">ชื่อแพ็กเกจ</span>
+                <input type="text" class="input-box" value="${escapeAttr(p.name)}" placeholder="เช่น 30 วัน" oninput="appsEditData[${aIdx}].plans[${pIdx}].name=this.value">
+              </div>
+            </div>
+
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              <div style="flex:1;">
+                <span class="field-hint">ราคาปกติ (บาท)</span>
+                <input type="number" class="input-box" value="${p.price || 0}" placeholder="ราคาปกติ" oninput="appsEditData[${aIdx}].plans[${pIdx}].price=parseFloat(this.value)||0">
+              </div>
+              <div style="flex:1;">
+                <span class="field-hint">ราคาตัวแทน (บาท)</span>
+                <input type="number" class="input-box" value="${p.agentPrice || 0}" style="border-color:var(--agent-border); background:var(--agent-bg);" placeholder="ราคาตัวแทน" oninput="appsEditData[${aIdx}].plans[${pIdx}].agentPrice=parseFloat(this.value)||0">
+              </div>
+              <div style="flex:1;">
+                <span class="field-hint">ต้นทุน (บาท)</span>
+                <input type="number" class="input-box" value="${p.cost || 0}" placeholder="ต้นทุน" oninput="appsEditData[${aIdx}].plans[${pIdx}].cost=parseFloat(this.value)||0">
+              </div>
             </div>
 
             <div style="margin-bottom:8px;">
-              <label style="font-size:11.5px; font-weight:700; color:var(--accent-deep); display:block; margin-bottom:2px;">เลือกดูเลขสต็อก</label>
+              <label style="font-size:11.5px; font-weight:700; color:var(--accent-deep); display:block; margin-bottom:2px;">เลือกรหัส / เลขสต็อก</label>
+              <span class="field-hint">เลือกเลขสต็อกที่ต้องการดูหรือแก้ไขรายชิ้น และแก้ไขข้อความในช่องด้านล่างได้ทันที</span>
               <select class="select-box" style="margin-bottom:6px;" onchange="previewStockSlot(${aIdx}, ${pIdx}, this.value)">${slotOptions}</select>
-              <textarea id="slot-preview-${aIdx}-${pIdx}" class="textarea-box" style="font-size:11.5px; min-height:54px;" placeholder="รายละเอียดของเลขสต็อกที่เลือก" oninput="updateSingleSlot(${aIdx}, ${pIdx}, this.value)">${escapeText(stockArr[0] || "")}</textarea>
+              <textarea id="slot-preview-${aIdx}-${pIdx}" class="textarea-box" style="font-size:11.5px; min-height:54px;" placeholder="ข้อมูลของเลขสต็อกที่เลือก" oninput="updateSingleSlot(${aIdx}, ${pIdx}, this.value)">${escapeText(stockArr[currentSlotIdx] || "")}</textarea>
             </div>
 
             <div style="margin-bottom:8px;">
-              <label style="font-size:11.5px; font-weight:700; color:var(--text-main); display:block; margin-bottom:2px;">ข้อความแนบเพิ่มเติม</label>
-              <textarea class="textarea-box" style="font-size:11.5px; min-height:56px;" oninput="appsEditData[${aIdx}].plans[${pIdx}].storeTemplate=this.value">${escapeText(p.storeTemplate || "")}</textarea>
+              <label style="font-size:11.5px; font-weight:700; color:var(--text-main); display:block; margin-bottom:2px;">ข้อความแนบเพิ่มเติม (ฟอร์ม/คำแนะนำ)</label>
+              <span class="field-hint">ข้อความที่จะแนบไปพร้อมข้อมูลสินค้าให้ลูกค้าเมื่อสั่งซื้อสำเร็จ</span>
+              <textarea class="textarea-box" style="font-size:11.5px; min-height:56px;" placeholder="ข้อความแนบเพิ่มเติมให้ลูกค้า" oninput="appsEditData[${aIdx}].plans[${pIdx}].storeTemplate=this.value">${escapeText(p.storeTemplate || "")}</textarea>
             </div>
 
             <div>
-              <label style="font-size:11.5px; font-weight:700; color:var(--accent-deep); display:block; margin-bottom:2px;">ช่องใส่สต็อกทั้งหมด (คั่นแต่ละชิ้นด้วย ===)</label>
-              <textarea id="all-stock-${aIdx}-${pIdx}" class="textarea-box" style="font-size:11.5px; font-family:monospace; min-height:76px;" oninput="updateStock(${aIdx}, ${pIdx}, this.value)">${escapeText(stockStr)}</textarea>
+              <label style="font-size:11.5px; font-weight:700; color:var(--accent-deep); display:block; margin-bottom:2px;">ช่องใส่สต็อกทั้งหมด</label>
+              <span class="field-hint">กรอกข้อมูลสินค้าแต่ละชิ้น (เช่น เมล/รหัสผ่าน/โค้ด) โดยคั่นแต่ละชิ้นด้วย ===</span>
+              <textarea id="all-stock-${aIdx}-${pIdx}" class="textarea-box" style="font-size:11.5px; font-family:monospace; min-height:76px;" placeholder="ข้อมูลชิ้นที่ 1&#10;===&#10;ข้อมูลชิ้นที่ 2" oninput="updateStock(${aIdx}, ${pIdx}, this.value)">${escapeText(stockStr)}</textarea>
             </div>
 
             <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">
@@ -445,23 +502,28 @@
         </div>
         <div class="field-group">
           <label class="field-label">ชื่อสินค้า</label>
+          <span class="field-hint">ชื่อสินค้าหลักที่จะแสดงบนการ์ดหน้าร้าน</span>
           <input type="text" class="input-box" value="${escapeAttr(app.name)}" oninput="appsEditData[${aIdx}].name=this.value">
         </div>
         <div class="field-group">
           <label class="field-label">URL รูปปก</label>
+          <span class="field-hint">ลิงก์รูปภาพปกของสินค้า</span>
           <input type="text" class="input-box" value="${escapeAttr(app.thumb)}" oninput="appsEditData[${aIdx}].thumb=this.value">
         </div>
         <div class="field-group">
           <label class="field-label">คำอธิบายสินค้า</label>
+          <span class="field-hint">รายละเอียดหรือเงื่อนไขสินค้าที่จะขึ้นด้านบนตอนกดเลือกแพ็กเกจ</span>
           <input type="text" class="input-box" value="${escapeAttr(app.desc || "")}" oninput="appsEditData[${aIdx}].desc=this.value">
         </div>
         <div class="field-group">
           <label class="field-label">หมวดหมู่สินค้า</label>
+          <span class="field-hint">ตั้งชื่อหมวดหมู่สำหรับกรองสินค้าหน้าบ้าน</span>
           <input type="text" class="input-box" value="${escapeAttr(app.category || "ทั่วไป")}" oninput="appsEditData[${aIdx}].category=this.value">
         </div>
         <div style="display:flex; gap:8px; margin-bottom:10px;">
           <div style="flex:1;">
             <label class="field-label">ป้ายแท็ก</label>
+            <span class="field-hint">ป้ายมุมซ้ายบนรูปสินค้า</span>
             <select class="select-box" onchange="onTagChange(${aIdx}, this.value)">
               <option value="" ${!app.tag ? "selected" : ""}>ไม่มี</option>
               <option value="sale" ${app.tag === "sale" ? "selected" : ""}>ลดราคา (%)</option>
@@ -471,6 +533,7 @@
           </div>
           <div style="flex:1; display:${app.tag === "sale" ? "block" : "none"};" id="discount-box-${aIdx}">
             <label class="field-label">ลดกี่เปอร์เซ็นต์ (%)</label>
+            <span class="field-hint">ตัวเลข % ที่จะแสดงบนป้ายลดราคา</span>
             <input type="number" class="input-box" value="${app.discountPercent || ""}" oninput="appsEditData[${aIdx}].discountPercent=parseFloat(this.value)||0">
           </div>
         </div>
@@ -481,7 +544,6 @@
     });
   }
 
-  let activeSlotIndexMap = {};
   function previewStockSlot(aIdx, pIdx, val) {
     const idx = parseInt(val, 10);
     if (isNaN(idx)) return;
@@ -623,7 +685,6 @@
 
   async function grantAgentRole() {
     const uName = document.getElementById("targetAgentUsername").value.trim();
-    const email = document.getElementById("targetAgentEmail").value.trim().toLowerCase();
     const password = document.getElementById("targetAgentPassword").value.trim();
 
     if (!uName) return alert("กรุณากรอก Username ของตัวแทน");
@@ -632,12 +693,11 @@
     const snap = await uRef.get();
 
     if (!snap.exists) {
-      if (!email || !password) {
-        return alert("ไม่พบยูสนี้ในระบบ กรุณากรอกอีเมลและรหัสผ่านเพื่อสร้างยูสตัวแทนใหม่");
+      if (!password) {
+        return alert("ไม่พบยูสนี้ในระบบ กรุณากรอกรหัสผ่านเพื่อสร้างยูสตัวแทนใหม่");
       }
       await uRef.set({
         username: uName,
-        email: email,
         password: password,
         balance: 0,
         role: "agent",
@@ -646,14 +706,12 @@
       alert(`สร้างยูสตัวแทน "${uName}" สำเร็จแล้ว`);
     } else {
       const updates = { role: "agent" };
-      if (email) updates.email = email;
       if (password) updates.password = password;
       await uRef.update(updates);
       alert(`แต่งตั้ง "${uName}" เป็นตัวแทนเรียบร้อยแล้ว`);
     }
 
     document.getElementById("targetAgentUsername").value = "";
-    document.getElementById("targetAgentEmail").value = "";
     document.getElementById("targetAgentPassword").value = "";
   }
 
@@ -668,11 +726,11 @@
       snap.forEach(doc => {
         const d = doc.data();
         const div = document.createElement("div");
-        div.style = "background:#fff; border:1px solid var(--border-blush); border-radius:12px; padding:10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;";
+        div.className = "agent-item-card";
         div.innerHTML = `
           <div>
             <strong style="color:var(--agent-tone); font-size:13px;">${escapeText(d.username)}</strong>
-            <div style="font-size:11px; color:var(--text-muted);">คงเหลือ: ฿${parseFloat(d.balance || 0).toFixed(2)}</div>
+            <div style="font-size:11px; color:var(--text-muted);">ยอดเงินคงเหลือ: ฿${parseFloat(d.balance || 0).toFixed(2)}</div>
           </div>
           <button type="button" style="background:#fce7f3; border:none; color:var(--accent-deep); border-radius:8px; padding:4px 8px; font-size:11px; cursor:pointer; font-weight:700;" onclick="revokeAgentRole('${escapeAttr(doc.id)}')">ปลดยศ</button>
         `;
@@ -689,13 +747,15 @@
     const newU = document.getElementById("newAdminUser").value.trim();
     const newE = document.getElementById("newAdminEmail").value.trim().toLowerCase();
     const newP = document.getElementById("newAdminPass").value.trim();
-    if (!newU || !newE) return alert("กรอกข้อมูลให้ครบ");
+    if (!newU) return alert("กรอก Username แอดมิน");
 
     adminUser = newU;
-    adminEmail = newE;
+    if (newE) adminEmail = newE;
     if (newP) adminPass = newP;
 
     await ensureAdminUserExists();
+    document.getElementById("newAdminEmail").value = "";
+    document.getElementById("newAdminPass").value = "";
     alert("อัปเดตข้อมูลแอดมินเรียบร้อยแล้ว");
   }
 
