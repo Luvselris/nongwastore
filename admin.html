@@ -102,6 +102,36 @@
       resize: vertical;
     }
 
+    .pick-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pick-img-btn {
+      flex-shrink: 0;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-blush);
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .img-preview-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid var(--border-blush);
+      margin-top: 6px;
+      display: block;
+      background: var(--bg-blush-light);
+    }
+
     .nav-tabs {
       display: flex;
       gap: 4px;
@@ -235,14 +265,22 @@
           <textarea id="cfgShopBio" class="textarea-box"></textarea>
         </div>
         <div class="field-group">
-          <label class="field-label">URL รูปแบนเนอร์</label>
-          <span class="field-hint">ลิงก์รูปภาพหรือ GIF ส่วนหัวร้าน</span>
-          <input type="text" id="cfgBanner" class="input-box">
+          <label class="field-label">รูปแบนเนอร์</label>
+          <span class="field-hint">เลือกรูปจากโทรศัพท์หรือวางลิงก์รูปภาพ/GIF ส่วนหัวร้าน</span>
+          <div class="pick-row">
+            <input type="text" id="cfgBanner" class="input-box" oninput="updatePreviewImg('cfgBanner', 'previewBanner')">
+            <button type="button" class="pick-img-btn" onclick="triggerPhoneImagePick(val => { document.getElementById('cfgBanner').value = val; updatePreviewImg('cfgBanner', 'previewBanner'); }, 900, 0.78)">เลือกรูป</button>
+          </div>
+          <img id="previewBanner" class="img-preview-thumb" src="https://files.catbox.moe/b0y22y.gif" alt="Preview Banner">
         </div>
         <div class="field-group">
-          <label class="field-label">URL รูปโปรไฟล์</label>
-          <span class="field-hint">ลิงก์รูปโปรไฟล์วงกลมของร้าน</span>
-          <input type="text" id="cfgProfile" class="input-box">
+          <label class="field-label">รูปโปรไฟล์</label>
+          <span class="field-hint">เลือกรูปจากโทรศัพท์หรือวางลิงก์รูปโปรไฟล์วงกลมของร้าน</span>
+          <div class="pick-row">
+            <input type="text" id="cfgProfile" class="input-box" oninput="updatePreviewImg('cfgProfile', 'previewProfile')">
+            <button type="button" class="pick-img-btn" onclick="triggerPhoneImagePick(val => { document.getElementById('cfgProfile').value = val; updatePreviewImg('cfgProfile', 'previewProfile'); }, 600, 0.78)">เลือกรูป</button>
+          </div>
+          <img id="previewProfile" class="img-preview-thumb" src="https://files.catbox.moe/vps7f3.jpeg" alt="Preview Profile">
         </div>
         <div class="field-group">
           <label class="field-label">URL คอนแทคแจ้งปัญหา</label>
@@ -329,6 +367,8 @@
   </div>
 </div>
 
+<input type="file" id="phoneImagePickerInput" accept="image/*" style="display:none;">
+
 <script>
   const firebaseConfig = {
     apiKey: "AIzaSyCkcPDpXEX4Hopb8d7qJu1UypTKXEC0rqw",
@@ -353,6 +393,77 @@
   let adminPass = "16112009";
   let appsEditData = [];
   let activeSlotIndexMap = {};
+
+  function updatePreviewImg(inputId, previewId) {
+    const val = (document.getElementById(inputId).value || "").trim();
+    const imgEl = document.getElementById(previewId);
+    if (imgEl && val) imgEl.src = val;
+  }
+
+  function compressImageFile(file, maxSize, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSize || h > maxSize) {
+            if (w >= h) {
+              h = Math.round((h * maxSize) / w);
+              w = maxSize;
+            } else {
+              w = Math.round((w * maxSize) / h);
+              h = maxSize;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, w);
+          canvas.height = Math.max(1, h);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const isGif = file.type === "image/gif";
+          if (isGif && file.size <= 550000) {
+            resolve(String(reader.result));
+            return;
+          }
+          const outType = file.type === "image/png" ? "image/png" : "image/jpeg";
+          const dataUrl = outType === "image/png"
+            ? canvas.toDataURL("image/png")
+            : canvas.toDataURL("image/jpeg", quality);
+          resolve(dataUrl);
+        };
+        img.onerror = () => reject(new Error("ไม่สามารถอ่านไฟล์รูปภาพได้"));
+        img.src = reader.result;
+      };
+      reader.onerror = () => reject(new Error("ไม่สามารถเปิดไฟล์จากเครื่องได้"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function triggerPhoneImagePick(onPicked, maxSize = 640, quality = 0.78) {
+    const picker = document.getElementById("phoneImagePickerInput");
+    picker.value = "";
+    picker.onchange = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const resultStr = await compressImageFile(file, maxSize, quality);
+        onPicked(resultStr);
+      } catch (err) {
+        alert(err.message || "เลือกรูปภาพไม่สำเร็จ");
+      }
+    };
+    picker.click();
+  }
+
+  async function pickAppThumbFromPhone(aIdx) {
+    triggerPhoneImagePick(val => {
+      appsEditData[aIdx].thumb = val;
+      renderAppsEditor();
+    }, 600, 0.78);
+  }
 
   async function ensureAdminUserExists() {
     const adminRef = db.collection(DB_USERS).doc(adminUser);
@@ -401,12 +512,16 @@
   function loadAllAdminData() {
     db.collection(DB_SITE).doc("config").get().then(doc => {
       const d = doc.exists ? doc.data() : {};
+      const bannerVal = d.bannerImg || "https://files.catbox.moe/b0y22y.gif";
+      const profileVal = d.profileImg || "https://files.catbox.moe/vps7f3.jpeg";
       document.getElementById("cfgShopName").value = d.shopName || "nongwastore";
       document.getElementById("cfgShopBio").value = d.shopBio || "welcome to nongwastore ♡";
-      document.getElementById("cfgBanner").value = d.bannerImg || "https://files.catbox.moe/b0y22y.gif";
-      document.getElementById("cfgProfile").value = d.profileImg || "https://files.catbox.moe/vps7f3.jpeg";
+      document.getElementById("cfgBanner").value = bannerVal;
+      document.getElementById("cfgProfile").value = profileVal;
       document.getElementById("cfgLineOa").value = d.lineOaUrl || "https://lin.ee/5PV9gJz";
       document.getElementById("cfgMusic").value = d.musicUrl || "https://files.catbox.moe/6d22m4.mp3";
+      updatePreviewImg("cfgBanner", "previewBanner");
+      updatePreviewImg("cfgProfile", "previewProfile");
     });
 
     document.getElementById("newAdminUser").value = adminUser;
@@ -495,6 +610,7 @@
         `;
       });
 
+      const thumbSrc = app.thumb || "https://files.catbox.moe/vps7f3.jpeg";
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <strong style="color:var(--accent-deep);">สินค้าที่ ${aIdx + 1}</strong>
@@ -506,9 +622,13 @@
           <input type="text" class="input-box" value="${escapeAttr(app.name)}" oninput="appsEditData[${aIdx}].name=this.value">
         </div>
         <div class="field-group">
-          <label class="field-label">URL รูปปก</label>
-          <span class="field-hint">ลิงก์รูปภาพปกของสินค้า</span>
-          <input type="text" class="input-box" value="${escapeAttr(app.thumb)}" oninput="appsEditData[${aIdx}].thumb=this.value">
+          <label class="field-label">รูปปกสินค้า</label>
+          <span class="field-hint">เลือกรูปจากโทรศัพท์หรือวางลิงก์รูปภาพปกของสินค้า</span>
+          <div class="pick-row">
+            <input type="text" id="app-thumb-input-${aIdx}" class="input-box" value="${escapeAttr(app.thumb)}" oninput="appsEditData[${aIdx}].thumb=this.value; updatePreviewImg('app-thumb-input-${aIdx}', 'app-thumb-preview-${aIdx}');">
+            <button type="button" class="pick-img-btn" onclick="pickAppThumbFromPhone(${aIdx})">เลือกรูป</button>
+          </div>
+          <img id="app-thumb-preview-${aIdx}" class="img-preview-thumb" src="${escapeAttr(thumbSrc)}" alt="Preview Thumb">
         </div>
         <div class="field-group">
           <label class="field-label">คำอธิบายสินค้า</label>
