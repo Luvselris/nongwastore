@@ -626,7 +626,7 @@
 <body>
 
   <canvas id="snowCanvas"></canvas>
-  <audio id="bgMusic" loop preload="auto"></audio>
+  <audio id="bgMusic" src="https://files.catbox.moe/6d22m4.mp3" loop preload="auto"></audio>
 
   <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer(false)"></div>
   <div class="side-drawer" id="sideDrawer">
@@ -667,7 +667,7 @@
         <button type="button" class="nav-pill-btn" id="nav-btn-topup" onclick="switchNavTab('topup')">payment</button>
         <button type="button" class="nav-pill-btn" id="nav-btn-history" onclick="switchNavTab('history')">ประวัติการสั่งซื้อ</button>
       </div>
-      <button type="button" class="icon-circle-btn" onclick="toggleMusic()" aria-label="music">
+      <button type="button" class="icon-circle-btn" id="musicToggleBtn" onclick="toggleMusic()" aria-label="music">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 18V5l12-2v13"></path>
           <circle cx="6" cy="18" r="3"></circle>
@@ -822,6 +822,7 @@
 
     const EASYSLIP_API_KEY = "71b766f5-9f78-480c-b626-a64551f043e1";
     const VOUCHER_RECEIVER_PHONE = "0839106388";
+    const DEFAULT_MUSIC_URL = "https://files.catbox.moe/6d22m4.mp3";
 
     let currentUser = null;
     let userData = { balance: 0, role: "user" };
@@ -831,12 +832,40 @@
     let selectedPlanIndex = -1;
     let userUnsub = null;
     let orderUnsub = null;
+    let musicStartedByTouch = false;
 
     const music = document.getElementById("bgMusic");
+    music.volume = 0.7;
+
+    function playMusicNow() {
+      const src = music.getAttribute("src") || DEFAULT_MUSIC_URL;
+      if (!music.getAttribute("src")) music.setAttribute("src", src);
+      return music.play().then(() => {
+        musicStartedByTouch = true;
+      }).catch(() => {});
+    }
+
     function toggleMusic() {
-      if (!music.getAttribute("src")) return;
-      if (music.paused) music.play().catch(() => {});
-      else music.pause();
+      const src = music.getAttribute("src") || DEFAULT_MUSIC_URL;
+      if (!music.getAttribute("src")) music.setAttribute("src", src);
+      if (music.paused) {
+        music.play().then(() => { musicStartedByTouch = true; }).catch(() => {});
+      } else {
+        music.pause();
+        musicStartedByTouch = true;
+      }
+    }
+
+    function bindInstantTouchMusic() {
+      const triggerOnce = (e) => {
+        if (e.target && e.target.closest && e.target.closest("#musicToggleBtn")) return;
+        if (!musicStartedByTouch && music.paused) {
+          playMusicNow();
+        }
+      };
+      document.addEventListener("pointerdown", triggerOnce, { passive: true });
+      document.addEventListener("touchstart", triggerOnce, { passive: true });
+      document.addEventListener("click", triggerOnce, { passive: true });
     }
 
     function toggleDrawer(open) {
@@ -1455,8 +1484,9 @@
         if (d.bannerImg) document.getElementById("bannerImg").src = d.bannerImg;
         if (d.profileImg) document.getElementById("profileImg").src = d.profileImg;
         if (d.lineOaUrl) document.getElementById("lineOaLink").href = d.lineOaUrl;
-        if (d.musicUrl && music.getAttribute("src") !== d.musicUrl) {
-          music.setAttribute("src", d.musicUrl);
+        const targetMusic = d.musicUrl || DEFAULT_MUSIC_URL;
+        if (music.getAttribute("src") !== targetMusic) {
+          music.setAttribute("src", targetMusic);
           music.load();
         }
       });
@@ -1540,6 +1570,7 @@
       tick();
     })();
 
+    bindInstantTouchMusic();
     initSiteListeners();
     checkStoredUser();
   </script>
