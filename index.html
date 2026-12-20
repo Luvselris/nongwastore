@@ -83,9 +83,11 @@
     .slip-uploader-box { border: 2px dashed var(--c-main); border-radius: 22px; padding: 20px 14px; text-align: center; background: #fff9fb; cursor: pointer; margin-top: 14px; }
     .order-history-card { background: #ffffff; border: 1.5px solid var(--c-border); border-radius: 20px; padding: 16px; margin-bottom: 14px; }
     .order-header-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-    .order-time-tag { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; display: block; }
+    .order-time-tag { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; display: block; }
+    .order-part-label { font-size: 12px; font-weight: 700; color: var(--c-deep); margin-bottom: 4px; }
     .order-code-box { background: #fffafc; border: 1.5px dashed var(--c-border); border-radius: 16px; padding: 14px; font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; user-select: text; }
-    .order-action-row { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .order-action-row { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; margin-bottom: 12px; }
+    .order-action-row:last-child { margin-bottom: 0; }
     .order-copy-code-btn { width: 100%; background: #ffffff; border: 1.5px solid var(--c-border); border-radius: 14px; padding: 9px 12px; font-size: 12.5px; font-weight: 700; color: var(--c-main) !important; -webkit-text-fill-color: var(--c-main) !important; cursor: pointer; }
     .btn-main { width: 100%; background: linear-gradient(135deg, var(--c-border), var(--c-main)); color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; border: none; padding: 13px; border-radius: 20px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; }
     .input-field { width: 100%; border: 1.5px solid var(--c-border); border-radius: 14px; padding: 12px 14px; font-size: 13px; outline: none; margin-bottom: 10px; background: #ffffff; }
@@ -380,52 +382,89 @@ name : ปรียาภัทร</div>
           const curBal = Number(userDoc.balance || 0);
           if (curBal < price) throw new Error("ยอดเงินไม่เพียงพอค่ะ");
 
-          let deliveredCode = "", deliveredItemData = "";
+          let deliveredCode = "", deliveredFormData = "", deliveredItemData = "";
           if (setsArr.length) {
             const setObj = setsArr.shift();
+            deliveredFormData = String(setObj?.form || "").trim();
             deliveredItemData = String(setObj?.itemData || "").trim();
-            deliveredCode = stockArr.length ? String(stockArr.shift()).trim() : ((setObj?.form && deliveredItemData) ? `${setObj.form}\n${deliveredItemData}` : (deliveredItemData || String(setObj?.form || "").trim()));
+            if (stockArr.length) stockArr.shift();
+            deliveredCode = (deliveredFormData && deliveredItemData) ? `${deliveredFormData}\n${deliveredItemData}` : (deliveredItemData || deliveredFormData);
           } else {
             deliveredCode = String(stockArr.shift()).trim();
             const lines = deliveredCode.split("\n").map(s => s.trim()).filter(Boolean);
             deliveredItemData = lines[lines.length - 1] || deliveredCode;
+            deliveredFormData = lines.length > 1 ? lines.slice(0, -1).join("\n") : deliveredCode;
           }
 
           plan.stock = stockArr;
           plan.sets = setsArr;
           tx.update(appRef, { plans });
           tx.update(userRef, { balance: curBal - price });
-          tx.set(db.collection(DB_ORDERS).doc(), { username: currentUser.username, appName: appDoc.name, planName: plan.name, price, code: deliveredCode, itemData: deliveredItemData, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+          tx.set(db.collection(DB_ORDERS).doc(), {
+            username: currentUser.username,
+            appName: appDoc.name,
+            planName: plan.name,
+            price,
+            code: deliveredCode,
+            formData: deliveredFormData,
+            itemData: deliveredItemData,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
         });
         closeAppModal(); switchNavTab("history");
       } catch (err) { alert(err.message); }
       finally { btn.disabled = false; btn.textContent = "ยืนยันการสั่งซื้อ ♡"; }
     }
 
-    function resolveItemOnly(order) {
-      if (order.itemData && String(order.itemData).trim()) return String(order.itemData).trim();
-      const lines = String(order.code || "").split("\n").map(s => s.trim()).filter(Boolean);
-      return lines[lines.length - 1] || String(order.code || "").trim();
+    function splitOrderParts(order) {
+      const rawCode = String(order?.code || "").trim();
+      const explicitForm = String(order?.formData || "").trim();
+      const explicitItem = String(order?.itemData || "").trim();
+      if (explicitForm || explicitItem) {
+        return { formText: explicitForm || rawCode, itemText: explicitItem || rawCode };
+      }
+      const lines = rawCode.split("\n").map(l => l.trim()).filter(Boolean);
+      if (lines.length <= 1) return { formText: rawCode, itemText: rawCode };
+      return { formText: lines.slice(0, -1).join("\n"), itemText: lines[lines.length - 1] };
+    }
+
+    function renderOrderHistoryCards(orders) {
+      const listEl = document.getElementById("orderHistoryList");
+      if (!orders.length) {
+        cachedOrdersList = [];
+        listEl.innerHTML = '<p style="text-align:center;color:var(--text-muted);font-size:13px;padding:20px;">ยังไม่มีประวัติการสั่งซื้อค่ะ ♡</p>';
+        return;
+      }
+      cachedOrdersList = orders;
+      listEl.innerHTML = orders.map((o, idx) => {
+        const parts = splitOrderParts(o);
+        return `
+          <div class="order-history-card">
+            <div class="order-header-row"><span style="color:var(--c-main);">${escapeHTML(o.appName)} - ${escapeHTML(o.planName)}</span><span>฿${Number(o.price||0).toFixed(2)}</span></div>
+            <span class="order-time-tag">${o.createdAt ? new Date(o.createdAt.seconds*1000).toLocaleString("th-TH") : "เพิ่งสั่งซื้อ"}</span>
+
+            <div class="order-part-label">ฟอร์ม</div>
+            <div class="order-code-box">${escapeHTML(parts.formText)}</div>
+            <div class="order-action-row">
+              <button type="button" class="order-copy-code-btn" onclick="copyText(splitOrderParts(cachedOrdersList[${idx}]).formText, 'คัดลอกฟอร์มแล้วค่ะ ♡')">คัดลอกฟอร์ม ♡</button>
+            </div>
+
+            <div class="order-part-label">เฉพาะข้อมูลสินค้า</div>
+            <div class="order-code-box">${escapeHTML(parts.itemText)}</div>
+            <div class="order-action-row">
+              <button type="button" class="order-copy-code-btn" onclick="copyText(splitOrderParts(cachedOrdersList[${idx}]).itemText, 'คัดลอกเฉพาะสินค้าแล้วค่ะ ♡')">คัดลอกเฉพาะสินค้า ♡</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function loadOrderHistory(username) {
       if (orderUnsub) orderUnsub();
       orderUnsub = db.collection(DB_ORDERS).where("username", "==", username).onSnapshot(snap => {
-        const listEl = document.getElementById("orderHistoryList");
-        if (snap.empty) { cachedOrdersList = []; listEl.innerHTML = '<p style="text-align:center;color:var(--text-muted);font-size:13px;padding:20px;">ยังไม่มีประวัติการสั่งซื้อค่ะ ♡</p>'; return; }
+        if (snap.empty) { renderOrderHistoryCards([]); return; }
         const orders = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0));
-        cachedOrdersList = orders;
-        listEl.innerHTML = orders.map((o, idx) => `
-          <div class="order-history-card">
-            <div class="order-header-row"><span style="color:var(--c-main);">${escapeHTML(o.appName)} - ${escapeHTML(o.planName)}</span><span>฿${Number(o.price||0).toFixed(2)}</span></div>
-            <span class="order-time-tag">${o.createdAt ? new Date(o.createdAt.seconds*1000).toLocaleString("th-TH") : "เพิ่งสั่งซื้อ"}</span>
-            <div class="order-code-box">${escapeHTML(o.code)}</div>
-            <div class="order-action-row">
-              <button type="button" class="order-copy-code-btn" onclick="copyText(cachedOrdersList[${idx}].code, 'คัดลอกรหัสแล้วค่ะ ♡')">คัดลอกรหัส ♡</button>
-              <button type="button" class="order-copy-code-btn" onclick="copyText(resolveItemOnly(cachedOrdersList[${idx}]), 'คัดลอกเฉพาะสินค้าแล้วค่ะ ♡')">คัดลอกเฉพาะสินค้า ♡</button>
-            </div>
-          </div>
-        `).join("");
+        renderOrderHistoryCards(orders);
       });
     }
 
