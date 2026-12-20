@@ -276,7 +276,8 @@
           </div>
           <textarea class="textarea-box" style="font-family:monospace;font-size:12px;min-height:68px;" oninput="appsEditData[activeAppIdx].plans[${pIdx}].stock[${sIdx}]=this.value">${escapeHTML(code)}</textarea>
           <div class="stock-tools">
-            <button type="button" class="btn-mini" onclick="copyText(appsEditData[activeAppIdx].plans[${pIdx}].stock[${sIdx}], 'คัดลอกข้อมูลสินค้าแล้ว ♡')">คัดลอกเฉพาะข้อมูลสินค้า</button>
+            <button type="button" class="btn-mini" onclick="copyText(appsEditData[activeAppIdx].plans[${pIdx}].stock[${sIdx}], 'คัดลอกเฉพาะข้อมูลสินค้าแล้ว ♡')">คัดลอกเฉพาะข้อมูลสินค้า</button>
+            <button type="button" class="btn-mini" onclick="addOnlyStockToEntry(${pIdx},${sIdx})">+ เพิ่มเฉพาะข้อมูลสินค้า</button>
           </div>
         </div>
       `).join("");
@@ -296,6 +297,7 @@
             <span style="font-size:12px;font-weight:700;">ชุดฟอร์มเต็ม & ข้อมูลสินค้า (${stock.length})</span>
             <div class="stock-tools" style="margin-top:0;">
               <button type="button" class="btn-mini" onclick="addStockEntry(${pIdx})">+ เพิ่มชุด</button>
+              <button type="button" class="btn-mini" onclick="addOnlyStockToPlan(${pIdx})">+ เพิ่มเฉพาะข้อมูลสินค้า</button>
               <button type="button" class="btn-mini" onclick="copyAllStockInPlan(${pIdx})">คัดลอกทั้งหมด</button>
             </div>
           </div>
@@ -331,6 +333,27 @@
   function removePlan(pIdx) { appsEditData[activeAppIdx].plans.splice(pIdx, 1); renderPerAppEditor(); }
   function addStockEntry(pIdx) { (appsEditData[activeAppIdx].plans[pIdx].stock = appsEditData[activeAppIdx].plans[pIdx].stock || []).push(""); renderPerAppEditor(); }
   function removeStockEntry(pIdx, sIdx) { appsEditData[activeAppIdx].plans[pIdx].stock.splice(sIdx, 1); renderPerAppEditor(); }
+
+  function addOnlyStockToPlan(pIdx) {
+    const raw = prompt("วางข้อมูลสินค้าเฉพาะของแพ็กเกจนี้ (หลายชุดคั่นด้วย ===):");
+    if (!raw || !raw.trim()) return;
+    const items = raw.split(/\n?===\n?/).map(s => s.trim()).filter(Boolean);
+    if (!items.length) return;
+    const plan = appsEditData[activeAppIdx].plans[pIdx];
+    plan.stock = [...(plan.stock || []), ...items];
+    renderPerAppEditor();
+    showAdminToast("เพิ่มเฉพาะข้อมูลสินค้าแล้ว ♡", `เพิ่ม ${items.length} ชุด`);
+  }
+
+  function addOnlyStockToEntry(pIdx, sIdx) {
+    const raw = prompt("วางข้อมูลสินค้าที่จะเพิ่มต่อในชุดนี้:");
+    if (!raw || !raw.trim()) return;
+    const cur = String(appsEditData[activeAppIdx].plans[pIdx].stock[sIdx] || "").trim();
+    appsEditData[activeAppIdx].plans[pIdx].stock[sIdx] = cur ? `${cur}\n${raw.trim()}` : raw.trim();
+    renderPerAppEditor();
+    showAdminToast("เพิ่มเฉพาะข้อมูลสินค้าแล้ว ♡", `อัปเดตชุดที่ ${sIdx + 1}`);
+  }
+
   function copyAllStockInPlan(pIdx) {
     const txt = (appsEditData[activeAppIdx].plans[pIdx].stock || []).map(s => s.trim()).filter(Boolean).join("\n===\n");
     if (!txt) return alert("ยังไม่มีข้อมูลสินค้าค่ะ");
