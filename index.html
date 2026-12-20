@@ -14,17 +14,14 @@
 
   <style>
     :root {
-      --bg-blush: #fdf5f7;
-      --bg-sky: #eef6ff;
-      --border-blush: #eccad4;
-      --border-sky: #cfe4ff;
-      --accent-main: #d9829b;
-      --accent-deep: #b85d78;
+      --bg-blush: #fdf4f7;
+      --border-blush: #efd3dd;
+      --accent-main: #d47b96;
+      --accent-deep: #be6380;
       --accent-soft: #fdf0f4;
-      --accent-blue: #6fa3e8;
-      --text-main: #3b2f34;
-      --text-muted: #7a666e;
-      --shadow-soft: 0 12px 28px rgba(184, 93, 120, 0.14);
+      --text-main: #3f3137;
+      --text-muted: #7c6970;
+      --shadow-card: 0 10px 26px rgba(190, 99, 128, 0.11);
     }
 
     *, *::before, *::after {
@@ -36,617 +33,398 @@
 
     body {
       background:
-        radial-gradient(circle at 12% 8%, rgba(207, 228, 255, 0.55) 0%, transparent 45%),
-        radial-gradient(circle at 88% 18%, rgba(253, 210, 224, 0.65) 0%, transparent 48%),
-        linear-gradient(180deg, #ffffff 0%, var(--bg-blush) 58%, #f4dce3 100%);
+        radial-gradient(circle at 12% 6%, rgba(235, 243, 255, 0.7) 0%, transparent 45%),
+        radial-gradient(circle at 88% 14%, rgba(252, 214, 227, 0.75) 0%, transparent 50%),
+        linear-gradient(180deg, #fff9fb 0%, var(--bg-blush) 65%, #f8e8ee 100%);
       color: var(--text-main);
       min-height: 100vh;
-      padding-bottom: 96px;
+      padding: 16px 14px 48px;
       display: flex;
       justify-content: center;
-      overflow-x: hidden;
     }
 
-    .app-wrap {
+    .wrap {
       width: 100%;
-      max-width: 490px;
-      position: relative;
-      padding: 0 14px;
+      max-width: 470px;
     }
 
-    /* Topbar */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
+    .top-nav {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid var(--border-blush);
+      border-radius: 999px;
+      padding: 7px 9px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px 4px;
-      background: rgba(253, 245, 247, 0.9);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid rgba(236, 202, 212, 0.45);
+      gap: 6px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
     }
 
-    .menu-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 15px;
-      border: 1.5px solid var(--border-blush);
-      background: #ffffff;
-      color: var(--accent-deep);
-      font-size: 21px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(184, 93, 120, 0.14);
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .menu-btn:active {
-      transform: scale(0.95);
-    }
-
-    .topbar-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--accent-deep);
-      letter-spacing: 0.2px;
-      text-align: center;
-      flex: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .balance-pill {
-      background: linear-gradient(135deg, #ffffff, var(--bg-sky));
-      border: 1.5px solid var(--border-sky);
-      color: var(--accent-deep);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 7px 13px;
-      border-radius: 18px;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(111, 163, 232, 0.15);
-    }
-
-    /* Drawer */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(59, 47, 52, 0.38);
-      backdrop-filter: blur(2px);
-      z-index: 90;
-      display: none;
-    }
-    .drawer-backdrop.open { display: block; }
-
-    .drawer {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 288px;
-      max-width: 84vw;
-      height: 100vh;
-      background: linear-gradient(180deg, #ffffff 0%, var(--bg-blush) 100%);
-      border-right: 1.5px solid var(--border-blush);
-      z-index: 100;
-      padding: 18px 16px;
-      transform: translateX(-106%);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 10px 0 32px rgba(184, 93, 120, 0.2);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      overflow-y: auto;
-    }
-    .drawer.open { transform: translateX(0); }
-
-    .drawer-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 12px;
-      border-bottom: 1.5px dashed var(--border-blush);
-    }
-
-    .drawer-user-card {
-      background: #ffffff;
-      border: 1.5px solid var(--border-blush);
-      border-radius: 18px;
-      padding: 14px;
-      font-size: 13px;
-      line-height: 1.6;
-      box-shadow: 0 6px 16px rgba(184, 93, 120, 0.08);
-    }
-
-    .role-badge {
-      display: inline-block;
-      background: linear-gradient(135deg, var(--accent-main), var(--accent-deep));
-      color: #ffffff;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 9px;
-      border-radius: 12px;
-      margin-left: 6px;
-    }
-
-    .role-badge.sky {
-      background: linear-gradient(135deg, #8ab8f5, var(--accent-blue));
-    }
-
-    .drawer-item {
-      width: 100%;
-      text-align: left;
-      padding: 12px 14px;
-      border-radius: 15px;
-      border: 1.5px solid var(--border-blush);
-      background: #ffffff;
+    .nav-pill {
+      border: none;
+      background: transparent;
       color: var(--text-main);
       font-size: 13px;
       font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 999px;
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease;
+      white-space: nowrap;
     }
-    .drawer-item:hover { border-color: var(--accent-main); }
-    .drawer-item.primary {
+
+    .nav-pill.home-pill {
+      border: 1.5px solid var(--border-blush);
+      background: #ffffff;
+      color: var(--accent-deep);
+      padding: 8px 16px;
+    }
+
+    .nav-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+    }
+
+    .nav-music-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-blush);
+      background: #ffffff;
+      color: var(--accent-deep);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .nav-music-btn.playing {
       background: linear-gradient(135deg, var(--accent-main), var(--accent-deep));
       color: #ffffff;
-      border: none;
+      border-color: transparent;
     }
 
-    /* Hero */
-    .hero-card {
-      background: rgba(255, 255, 255, 0.96);
+    .card {
+      background: rgba(255, 255, 255, 0.97);
       border: 1.5px solid var(--border-blush);
       border-radius: 26px;
-      overflow: hidden;
-      margin: 10px 0 14px;
-      box-shadow: var(--shadow-soft);
-      text-align: center;
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
     }
 
-    .banner-img {
+    .profile-banner {
       width: 100%;
-      height: 164px;
+      height: 175px;
       object-fit: cover;
+      border-radius: 18px;
       background: var(--accent-soft);
       display: block;
     }
 
-    .profile-img {
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3.5px solid #ffffff;
-      margin-top: -42px;
-      background: var(--accent-soft);
-      box-shadow: 0 8px 18px rgba(184, 93, 120, 0.24);
+    .profile-avatar-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: -48px;
+      margin-bottom: 10px;
       position: relative;
       z-index: 2;
     }
 
-    .hero-body { padding: 8px 18px 18px; }
-    .shop-name { font-size: 20px; font-weight: 700; color: var(--accent-deep); }
-    .shop-bio { font-size: 12.5px; color: var(--text-muted); margin-top: 5px; white-space: pre-line; line-height: 1.55; }
-
-    .hero-tags {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .mini-tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 14px;
+    .profile-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #ffffff;
       background: var(--accent-soft);
-      color: var(--accent-deep);
-      border: 1px solid var(--border-blush);
+      box-shadow: 0 8px 18px rgba(190, 99, 128, 0.18);
     }
 
-    /* Navigation Tabs */
-    .page-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1.5px solid var(--border-blush);
-      border-radius: 20px;
-      padding: 6px;
-      margin-bottom: 14px;
-      box-shadow: 0 6px 18px rgba(184, 93, 120, 0.09);
-    }
-
-    .page-tab-btn {
-      padding: 9px 6px;
-      border-radius: 15px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 12.5px;
+    .brand-title {
+      text-align: center;
+      font-size: 24px;
       font-weight: 700;
-      cursor: pointer;
+      color: var(--accent-deep);
     }
 
-    .page-tab-btn.active {
+    .brand-bio {
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+
+    .btn-line {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      padding: 14px 18px;
+      border-radius: 18px;
       background: linear-gradient(135deg, var(--accent-main), var(--accent-deep));
       color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(190, 99, 128, 0.24);
     }
 
-    /* Search & Filter */
-    .filter-bar {
+    .account-strip {
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-blush);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
     }
 
-    .cat-pills {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
-
-    .cat-pill {
+    .btn-mini {
       border: 1.5px solid var(--border-blush);
       background: #ffffff;
-      color: var(--text-muted);
+      color: var(--accent-deep);
+      border-radius: 12px;
+      padding: 6px 12px;
       font-size: 12px;
       font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 16px;
       cursor: pointer;
-      white-space: nowrap;
     }
 
-    .cat-pill.active {
-      background: var(--bg-sky);
-      border-color: var(--accent-blue);
-      color: #2f5f9e;
-    }
-
-    /* Cards */
-    .panel-card, .product-card, .order-card {
-      background: rgba(255, 255, 255, 0.96);
+    .input-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 16px;
       border: 1.5px solid var(--border-blush);
-      border-radius: 24px;
+      background: #ffffff;
+      font-size: 13.5px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .prod-card {
+      background: rgba(255, 255, 255, 0.97);
+      border: 1.5px solid var(--border-blush);
+      border-radius: 22px;
       padding: 15px;
       margin-bottom: 12px;
-      box-shadow: 0 8px 22px rgba(184, 93, 120, 0.11);
+      box-shadow: var(--shadow-card);
     }
 
-    .prod-top {
+    .prod-head {
       display: flex;
       gap: 12px;
       align-items: center;
-      margin-bottom: 11px;
+      margin-bottom: 10px;
     }
 
     .prod-thumb {
-      width: 68px;
-      height: 68px;
-      border-radius: 18px;
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
       object-fit: cover;
       border: 1.5px solid var(--border-blush);
       background: var(--accent-soft);
       flex-shrink: 0;
     }
 
-    .prod-name { font-size: 15.5px; font-weight: 700; color: var(--accent-deep); }
-    .prod-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; line-height: 1.45; }
-
-    .plan-list { display: flex; flex-direction: column; gap: 7px; }
-
     .plan-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       background: var(--accent-soft);
-      border: 1.5px solid var(--border-blush);
-      border-radius: 15px;
+      border: 1px solid var(--border-blush);
+      border-radius: 14px;
       padding: 10px 12px;
+      margin-top: 7px;
     }
 
-    .plan-price-wrap { text-align: right; }
-    .plan-price { font-size: 14px; font-weight: 700; color: var(--accent-deep); }
-    .plan-compare { font-size: 11px; color: var(--text-muted); text-decoration: line-through; }
-    .plan-stock { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-
     .btn-buy {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 15px;
       background: linear-gradient(135deg, var(--accent-main), var(--accent-deep));
       color: #ffffff;
-      border: none;
-      border-radius: 13px;
-      padding: 8px 15px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
     }
     .btn-buy:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Slip Auto */
-    .slip-box {
-      background: linear-gradient(135deg, var(--accent-soft), var(--bg-sky));
+    .gift-box {
+      background: var(--accent-soft);
       border: 1.5px dashed var(--border-blush);
       border-radius: 18px;
       padding: 13px;
-      margin-top: 10px;
-      font-size: 12.5px;
+      font-size: 13px;
       line-height: 1.7;
-    }
-
-    .copy-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-
-    .btn-copy {
-      background: #ffffff;
-      border: 1.5px solid var(--border-blush);
-      color: var(--accent-deep);
-      border-radius: 13px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      margin-bottom: 12px;
     }
 
     .slip-preview {
       width: 100%;
-      max-height: 250px;
+      max-height: 230px;
       object-fit: contain;
-      border-radius: 15px;
-      border: 1.5px solid var(--border-blush);
+      border-radius: 14px;
+      border: 1px solid var(--border-blush);
       background: #ffffff;
-      margin: 10px 0;
+      margin-bottom: 10px;
       display: none;
     }
 
-    /* Music Mini Bar */
-    .music-bar {
-      position: fixed;
-      left: 50%;
-      bottom: 12px;
-      transform: translateX(-50%);
-      width: calc(100% - 28px);
-      max-width: 462px;
-      background: rgba(255, 255, 255, 0.96);
-      border: 1.5px solid var(--border-blush);
-      border-radius: 20px;
-      padding: 9px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 10px 26px rgba(184, 93, 120, 0.2);
-      z-index: 50;
-    }
-
-    .music-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent-deep);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .music-btn {
+    .btn-main {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 13px 16px;
       background: linear-gradient(135deg, var(--accent-main), var(--accent-deep));
       color: #ffffff;
-      border: none;
-      border-radius: 13px;
-      padding: 6px 13px;
-      font-size: 12px;
+      font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
     }
 
-    /* Modal */
+    .status-text {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--accent-deep);
+      margin-top: 10px;
+      white-space: pre-line;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(59, 47, 52, 0.42);
-      z-index: 120;
+      background: rgba(63, 49, 55, 0.4);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      z-index: 100;
     }
     .modal-backdrop.open { display: flex; }
 
     .modal-card {
       width: 100%;
-      max-width: 370px;
+      max-width: 360px;
       background: #ffffff;
       border: 1.5px solid var(--border-blush);
       border-radius: 24px;
       padding: 18px;
-      box-shadow: 0 14px 32px rgba(184, 93, 120, 0.25);
-    }
-
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--accent-soft);
-      padding: 4px;
-      border-radius: 16px;
-      margin-bottom: 12px;
-    }
-
-    .auth-tab {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 13px;
-      font-weight: 700;
-      padding: 8px;
-      border-radius: 12px;
-      cursor: pointer;
-    }
-    .auth-tab.active { background: #ffffff; color: var(--accent-deep); }
-
-    .input-box {
-      width: 100%;
-      padding: 10px 13px;
-      border-radius: 15px;
-      border: 1.5px solid var(--border-blush);
-      font-size: 13px;
-      outline: none;
-      background: #ffffff;
-    }
-
-    .btn-main {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 18px;
-      border: none;
-      background: linear-gradient(135deg, var(--accent-main), var(--accent-deep));
-      color: #ffffff;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-
-    .note-msg {
-      font-size: 12px;
-      color: var(--accent-deep);
-      margin-top: 10px;
-      text-align: center;
-      white-space: pre-line;
-      line-height: 1.5;
-    }
-
-    .order-info-box {
-      background: var(--accent-soft);
-      border: 1px solid var(--border-blush);
-      border-radius: 13px;
-      padding: 9px 11px;
-      font-size: 12px;
-      white-space: pre-line;
-      margin-top: 8px;
     }
 
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="app-wrap">
-    <!-- Topbar -->
-    <div class="topbar">
-      <button type="button" class="menu-btn" onclick="openDrawer()" aria-label="เปิดเมนู">≡</button>
-      <div class="topbar-title" id="topShopName">nongwastore ♡</div>
-      <button type="button" class="balance-pill" id="topBalanceBtn" onclick="openAuthOrTopup()">เข้าสู่ระบบ</button>
+  <div class="wrap">
+    <div class="top-nav">
+      <button type="button" class="nav-pill home-pill active" id="nav-home" onclick="switchPage('home')">home</button>
+      <button type="button" class="nav-pill" id="nav-shop" onclick="switchPage('shop')">เลือกสินค้าที่ต้องการสั่งซื้อ</button>
+      <button type="button" class="nav-pill" id="nav-orders" onclick="switchPage('orders')">ประวัติการสั่งซื้อ</button>
+      <button type="button" class="nav-music-btn" id="musicBtn" title="เขียว เหลือง แดง (Get high) - PUN, THE TOYS" onclick="togglePunSong()">♫</button>
     </div>
 
-    <!-- Hero -->
-    <div class="hero-card">
-      <img id="bannerImg" class="banner-img" src="https://files.catbox.moe/b0y22y.gif" alt="Banner">
-      <img id="profileImg" class="profile-img" src="https://files.catbox.moe/vps7f3.jpeg" alt="Profile">
-      <div class="hero-body">
-        <div class="shop-name" id="shopName">nongwastore</div>
-        <div class="shop-bio" id="shopBio">welcome to nongwastore ♡ ☁️ 🍮</div>
-        <div class="hero-tags">
-          <span class="mini-tag" id="tierTag">โหมด: ราคาหน้าร้าน</span>
-          <span class="mini-tag">ตรวจสลิปอัตโนมัติ</span>
-          <span class="mini-tag">รับตัวแทน</span>
+    <div id="page-home">
+      <div class="card">
+        <img id="bannerImg" class="profile-banner" src="https://files.catbox.moe/b0y22y.gif" alt="Banner">
+        <div class="profile-avatar-wrap">
+          <img id="profileImg" class="profile-avatar" src="https://files.catbox.moe/vps7f3.jpeg" alt="Profile">
+        </div>
+        <div class="brand-title" id="shopName">nongwastore</div>
+        <div class="brand-bio" id="shopBio">welcome to nongwastore ♡</div>
+
+        <a id="lineOaLink" class="btn-line" href="https://lin.ee/your-line-oa" target="_blank" rel="noopener noreferrer">
+          Line ♡ แจ้งปัญหา
+        </a>
+
+        <div class="account-strip">
+          <div id="userSummary">โหมด: ราคาหน้าร้าน · ยังไม่ได้เข้าสู่ระบบ</div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-mini" onclick="switchPage('topup')">ซองวอเลต / ตรวจสลิป</button>
+            <button type="button" class="btn-mini" id="authActionBtn" onclick="openAuthModal('login')">เข้าสู่ระบบ</button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Tabs -->
-    <div class="page-tabs">
-      <button type="button" class="page-tab-btn active" id="viewTab-shop" onclick="switchView('shop')">หน้าร้าน</button>
-      <button type="button" class="page-tab-btn" id="viewTab-topup" onclick="switchView('topup')">ตรวจสลิป</button>
-      <button type="button" class="page-tab-btn" id="viewTab-orders" onclick="switchView('orders')">ประวัติซื้อ</button>
-    </div>
-
-    <!-- View 1: Shop -->
-    <div id="viewPanel-shop">
-      <div class="filter-bar">
-        <input type="text" id="searchInput" class="input-box" placeholder="ค้นหาสินค้าหรือแพ็กเกจ..." oninput="renderProducts()">
-        <div class="cat-pills" id="categoryPills"></div>
+      <div class="card">
+        <div style="font-size:14.5px; font-weight:700; color:var(--accent-deep); margin-bottom:8px;">
+          เติมเงินรับซองวอเลต &amp; ตรวจสลิปอัตโนมัติ ♡
+        </div>
+        <div class="gift-box" id="homeGiftSummary">
+          รับซองอังเปา TrueMoney Wallet · เบอร์: 0839106388
+        </div>
+        <button type="button" class="btn-main" onclick="switchPage('topup')">ไปหน้าส่งซองวอเลต / ตรวจสลิป</button>
       </div>
+    </div>
+
+    <div id="page-shop" class="hidden">
+      <input type="text" id="searchInput" class="input-box" placeholder="ค้นหาสินค้าหรือแพ็กเกจ..." oninput="renderProducts()">
       <div id="productsList"></div>
     </div>
 
-    <!-- View 2: Auto Slip Topup -->
-    <div id="viewPanel-topup" class="hidden">
-      <div class="panel-card">
-        <div style="font-size:15.5px; font-weight:700; color:var(--accent-deep);">เติมเงินด้วยระบบตรวจสลิปอัตโนมัติ ♡</div>
-        <div class="slip-box" id="paymentSummary">กำลังโหลดเลขบัญชี...</div>
-        <div class="copy-row">
-          <button type="button" class="btn-copy" onclick="copyText(siteData.bankNumber || '1921119751', 'คัดลอกเลขบัญชีแล้วค่ะ')">คัดลอกเลขบัญชี</button>
-          <button type="button" class="btn-copy" onclick="copyText(siteData.walletPhone || '0839106388', 'คัดลอกเบอร์ Wallet แล้วค่ะ')">คัดลอกเบอร์ Wallet</button>
-        </div>
-        <img id="slipPreview" class="slip-preview" alt="ตัวอย่างสลิป">
-        <input type="file" id="slipFileInput" accept="image/*" class="input-box" style="margin-top:10px;" onchange="onPickSlip(event)">
-        <button type="button" class="btn-main" id="verifySlipBtn" onclick="verifySlipAuto()">ตรวจสลิป &amp; เติมเงินอัตโนมัติ ♡</button>
-        <div class="note-msg" id="slipStatus"></div>
-      </div>
-    </div>
-
-    <!-- View 3: Orders -->
-    <div id="viewPanel-orders" class="hidden">
+    <div id="page-orders" class="hidden">
       <div id="ordersList"></div>
     </div>
-  </div>
 
-  <!-- Drawer -->
-  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
-  <div class="drawer" id="sideDrawer">
-    <div class="drawer-head">
-      <strong style="color:var(--accent-deep); font-size:15.5px;">เมนู ♡ nongwastore</strong>
-      <button type="button" class="menu-btn" style="width:34px; height:34px; font-size:17px;" onclick="closeDrawer()">×</button>
+    <div id="page-topup" class="hidden">
+      <div class="card">
+        <div style="font-size:16px; font-weight:700; color:var(--accent-deep); margin-bottom:8px;">
+          รับซองวอเลต &amp; ตรวจสลิปอัตโนมัติ ♡
+        </div>
+
+        <div class="gift-box" id="topupInfoBox">
+          <strong>TrueMoney Wallet (รับซองอังเปา):</strong> 0839106388<br>
+          <strong>บัญชีรับโอน:</strong> kasikorn 192-111-9751 (ปรียาภัทร)
+        </div>
+
+        <label style="font-size:12.5px; font-weight:700; color:var(--text-muted); display:block; margin-bottom:5px;">
+          ลิงก์ซองอังเปา TrueMoney Wallet (gift.truemoney.com/...)
+        </label>
+        <input type="url" id="giftVoucherUrl" class="input-box" placeholder="วางลิงก์ซองวอเลตที่นี่">
+        <button type="button" class="btn-main" style="margin-bottom:14px;" onclick="submitGiftVoucher()">ส่งลิงก์ซองวอเลต ♡</button>
+
+        <hr style="border:none; border-top:1px dashed var(--border-blush); margin:12px 0;">
+
+        <label style="font-size:12.5px; font-weight:700; color:var(--text-muted); display:block; margin-bottom:5px;">
+          หรือแนบรูปสลิปเพื่อตรวจอัตโนมัติ
+        </label>
+        <img id="slipPreview" class="slip-preview" alt="Slip preview">
+        <input type="file" id="slipFileInput" accept="image/*" class="input-box" onchange="onPickSlip(event)">
+        <button type="button" class="btn-main" id="verifySlipBtn" onclick="verifySlipAuto()">ตรวจสลิปอัตโนมัติ &amp; เติมเงิน ♡</button>
+
+        <div class="status-text" id="topupStatus"></div>
+      </div>
     </div>
-    <div class="drawer-user-card" id="drawerUserInfo">ยังไม่ได้เข้าสู่ระบบ</div>
-    <button type="button" class="drawer-item primary" id="drawerLoginBtn" onclick="closeDrawer(); openAuthModal('login')">เข้าสู่ระบบ</button>
-    <button type="button" class="drawer-item" id="drawerRegisterBtn" onclick="closeDrawer(); openAuthModal('register')">สมัครสมาชิกใหม่</button>
-    <button type="button" class="drawer-item" onclick="closeDrawer(); switchView('shop')">หน้าร้าน &amp; สินค้า</button>
-    <button type="button" class="drawer-item" onclick="closeDrawer(); switchView('topup')">ตรวจสลิปอัตโนมัติ</button>
-    <button type="button" class="drawer-item" onclick="closeDrawer(); switchView('orders')">ประวัติการสั่งซื้อ</button>
-    <button type="button" class="drawer-item" id="drawerLogoutBtn" style="display:none; color:#b85d78;" onclick="logoutUser()">ออกจากระบบ</button>
   </div>
 
-  <!-- Auth Modal -->
   <div class="modal-backdrop" id="authModal" onclick="if(event.target===this) closeAuthModal()">
     <div class="modal-card">
-      <div class="auth-tabs">
-        <button type="button" class="auth-tab active" id="authTab-login" onclick="switchAuthMode('login')">เข้าสู่ระบบ</button>
-        <button type="button" class="auth-tab" id="authTab-register" onclick="switchAuthMode('register')">สมัครสมาชิก</button>
+      <div style="display:flex; gap:6px; margin-bottom:12px;">
+        <button type="button" class="btn-mini" style="flex:1;" id="modeLoginBtn" onclick="setAuthMode('login')">เข้าสู่ระบบ</button>
+        <button type="button" class="btn-mini" style="flex:1;" id="modeRegBtn" onclick="setAuthMode('register')">สมัครสมาชิก</button>
       </div>
       <form onsubmit="submitAuth(event)">
-        <input type="text" id="authUsername" class="input-box" style="margin-bottom:9px;" placeholder="ชื่อผู้ใช้ (Username)" required>
+        <input type="text" id="authUsername" class="input-box" placeholder="ชื่อผู้ใช้ (Username)" required>
         <input type="password" id="authPassword" class="input-box" placeholder="รหัสผ่าน" required>
         <button type="submit" class="btn-main" id="authSubmitBtn">เข้าสู่ระบบ ♡</button>
       </form>
-      <button type="button" style="width:100%; margin-top:10px; background:none; border:none; color:var(--text-muted); font-size:12px; cursor:pointer;" onclick="closeAuthModal()">ปิดหน้าต่าง</button>
     </div>
   </div>
 
-  <!-- Music Bar -->
-  <div class="music-bar">
-    <div class="music-title" id="musicTitle">♫ 1001 (You’re Lovely) — SERIOUS BACON</div>
-    <button type="button" class="music-btn" id="musicToggleBtn" onclick="toggleMusic()">เล่นเพลง</button>
-  </div>
-  <audio id="bgAudio" loop preload="none"></audio>
+  <audio id="punAudio" loop preload="none"></audio>
 
   <script>
+    const PUN_SONG_URL = "https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%A7%20%E0%B9%80%E0%B8%AB%E0%B8%A5%E0%B8%B7%E0%B8%AD%E0%B8%87%20%E0%B9%81%E0%B8%94%E0%B8%87%20(Get%20high)%20-%20PUN%2C%20THE%20TOYS%20(HQ%20Audio).mp3";
+    const DEFAULT_LINE_OA = "https://lin.ee/your-line-oa";
     const DEFAULT_SLIP_KEY = "71b766f5-9f78-480c-b626-a64551f043e1";
-    const DEFAULT_MUSIC_URL = "https://files.catbox.moe/6d22m4.mp3";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCkcPDpXEX4Hopb8d7qJu1UypTKXEC0rqw",
@@ -666,15 +444,15 @@
     const DB_USERS = "nongwa_users";
     const DB_SLIPS = "nongwa_slips";
     const DB_ORDERS = "nongwa_orders";
+    const DB_GIFTS = "nongwa_gift_vouchers";
 
     let siteData = {};
     let products = [];
     let orders = [];
     let currentUser = null;
     let authMode = "login";
-    let selectedCategory = "all";
     let slipFile = null;
-    let isPlayingMusic = false;
+    let isPlayingPun = false;
 
     function escapeHtml(s) {
       return String(s || "")
@@ -684,36 +462,58 @@
         .replace(/"/g, "&quot;");
     }
 
-    function switchView(view) {
-      ["shop", "topup", "orders"].forEach(v => {
-        document.getElementById("viewTab-" + v).classList.toggle("active", v === view);
-        document.getElementById("viewPanel-" + v).classList.toggle("hidden", v !== view);
+    function switchPage(page) {
+      ["home", "shop", "orders", "topup"].forEach(p => {
+        document.getElementById("page-" + p).classList.toggle("hidden", p !== page);
       });
-      if (view === "orders") loadOrders();
+      ["home", "shop", "orders"].forEach(p => {
+        const el = document.getElementById("nav-" + p);
+        if (el) el.classList.toggle("active", p === page);
+      });
+      if (page === "orders") loadOrders();
     }
 
-    function copyText(val, msg) {
-      navigator.clipboard?.writeText(String(val || ""));
-      alert(msg);
+    function togglePunSong() {
+      const audio = document.getElementById("punAudio");
+      const btn = document.getElementById("musicBtn");
+      const url = (siteData.musicUrl || PUN_SONG_URL).trim();
+      if (!audio.src || audio.src !== url) audio.src = url;
+
+      if (isPlayingPun) {
+        audio.pause();
+        isPlayingPun = false;
+        btn.classList.remove("playing");
+      } else {
+        audio.play().then(() => {
+          isPlayingPun = true;
+          btn.classList.add("playing");
+        }).catch(() => {
+          alert("เบราว์เซอร์บล็อกการเล่นหรือลิงก์เสียงโหลดไม่สำเร็จค่ะ");
+        });
+      }
     }
 
-    function openDrawer() {
-      document.getElementById("sideDrawer").classList.add("open");
-      document.getElementById("drawerBackdrop").classList.add("open");
+    function isAgentUser() {
+      return currentUser && (currentUser.role === "agent" || currentUser.role === "admin");
     }
 
-    function closeDrawer() {
-      document.getElementById("sideDrawer").classList.remove("open");
-      document.getElementById("drawerBackdrop").classList.remove("open");
-    }
-
-    function openAuthOrTopup() {
-      if (currentUser) switchView("topup");
-      else openAuthModal("login");
+    function updateUserUI() {
+      const summary = document.getElementById("userSummary");
+      const authBtn = document.getElementById("authActionBtn");
+      if (!currentUser) {
+        summary.textContent = "โหมด: ราคาหน้าร้าน · ยังไม่ได้เข้าสู่ระบบ";
+        authBtn.textContent = "เข้าสู่ระบบ";
+        authBtn.onclick = () => openAuthModal("login");
+        return;
+      }
+      const roleLabel = currentUser.role === "agent" ? "ตัวแทน" : currentUser.role === "admin" ? "แอดมิน" : "สมาชิก";
+      summary.textContent = `${currentUser.username} (${roleLabel}) · ฿${Number(currentUser.balance || 0).toFixed(2)}`;
+      authBtn.textContent = "ออกระบบ";
+      authBtn.onclick = logoutUser;
     }
 
     function openAuthModal(mode = "login") {
-      switchAuthMode(mode);
+      setAuthMode(mode);
       document.getElementById("authModal").classList.add("open");
     }
 
@@ -721,10 +521,8 @@
       document.getElementById("authModal").classList.remove("open");
     }
 
-    function switchAuthMode(mode) {
+    function setAuthMode(mode) {
       authMode = mode;
-      document.getElementById("authTab-login").classList.toggle("active", mode === "login");
-      document.getElementById("authTab-register").classList.toggle("active", mode === "register");
       document.getElementById("authSubmitBtn").textContent = mode === "login" ? "เข้าสู่ระบบ ♡" : "สมัครสมาชิกใหม่ ♡";
     }
 
@@ -745,7 +543,6 @@
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         currentUser = { id: username, username, role: "user", balance: 0 };
-        localStorage.setItem("nongwa_logged_user", username);
       } else {
         if (!snap.exists) return alert("ไม่พบชื่อผู้ใช้นี้ค่ะ");
         const d = snap.data();
@@ -756,9 +553,9 @@
           role: d.role || "user",
           balance: Number(d.balance || 0)
         };
-        localStorage.setItem("nongwa_logged_user", currentUser.username);
       }
 
+      localStorage.setItem("nongwa_logged_user", currentUser.username);
       closeAuthModal();
       updateUserUI();
       renderProducts();
@@ -772,60 +569,22 @@
       updateUserUI();
       renderProducts();
       renderOrders();
-      closeDrawer();
     }
 
-    function isAgentUser() {
-      return currentUser && (currentUser.role === "agent" || currentUser.role === "admin");
-    }
+    async function submitGiftVoucher() {
+      const link = document.getElementById("giftVoucherUrl").value.trim();
+      const status = document.getElementById("topupStatus");
+      if (!link) return alert("กรุณาวางลิงก์ซองวอเลตก่อนค่ะ");
 
-    function updateUserUI() {
-      const topBtn = document.getElementById("topBalanceBtn");
-      const info = document.getElementById("drawerUserInfo");
-      const tierTag = document.getElementById("tierTag");
-      const loginBtn = document.getElementById("drawerLoginBtn");
-      const regBtn = document.getElementById("drawerRegisterBtn");
-      const logoutBtn = document.getElementById("drawerLogoutBtn");
+      await db.collection(DB_GIFTS).add({
+        username: currentUser ? currentUser.username : "guest",
+        voucherUrl: link,
+        status: "pending",
+        createdAt: new Date().toISOString()
+      });
 
-      if (!currentUser) {
-        topBtn.textContent = "เข้าสู่ระบบ";
-        tierTag.textContent = "โหมด: ราคาหน้าร้าน";
-        info.innerHTML = "ยังไม่ได้เข้าสู่ระบบ";
-        loginBtn.style.display = "block";
-        regBtn.style.display = "block";
-        logoutBtn.style.display = "none";
-        return;
-      }
-
-      const roleText = currentUser.role === "agent" ? "ตัวแทน" : currentUser.role === "admin" ? "แอดมิน" : "สมาชิก";
-      topBtn.textContent = `฿${Number(currentUser.balance || 0).toFixed(2)}`;
-      tierTag.textContent = isAgentUser() ? `โหมด: ราคาตัวแทน (${roleText})` : `โหมด: ราคาหน้าร้าน (${roleText})`;
-      info.innerHTML = `
-        <div><strong>${escapeHtml(currentUser.username)}</strong><span class="role-badge ${isAgentUser() ? "sky" : ""}">${roleText}</span></div>
-        <div style="margin-top:5px; color:var(--accent-deep); font-weight:700;">ยอดเงินคงเหลือ: ฿${Number(currentUser.balance || 0).toFixed(2)}</div>
-      `;
-      loginBtn.style.display = "none";
-      regBtn.style.display = "none";
-      logoutBtn.style.display = "block";
-    }
-
-    function toggleMusic() {
-      const audio = document.getElementById("bgAudio");
-      const btn = document.getElementById("musicToggleBtn");
-      if (!audio.src) audio.src = (siteData.musicUrl || DEFAULT_MUSIC_URL).trim();
-
-      if (isPlayingMusic) {
-        audio.pause();
-        isPlayingMusic = false;
-        btn.textContent = "เล่นเพลง";
-      } else {
-        audio.play().then(() => {
-          isPlayingMusic = true;
-          btn.textContent = "หยุดเพลง";
-        }).catch(() => {
-          alert("ไม่สามารถเล่นไฟล์เสียงนี้ได้ค่ะ");
-        });
-      }
+      document.getElementById("giftVoucherUrl").value = "";
+      status.textContent = "ส่งลิงก์ซองวอเลตเข้าระบบแล้วค่ะ รอแอดมินตรวจสอบ/รับซองนะคะ ♡";
     }
 
     function onPickSlip(e) {
@@ -835,7 +594,6 @@
       const prev = document.getElementById("slipPreview");
       prev.src = URL.createObjectURL(f);
       prev.style.display = "block";
-      document.getElementById("slipStatus").textContent = "พร้อมตรวจสลิปแล้วค่ะ";
     }
 
     async function callSlipApi(slipKey, file) {
@@ -867,31 +625,20 @@
       if (!slipFile) return alert("กรุณาเลือกรูปสลิปก่อนค่ะ");
 
       const btn = document.getElementById("verifySlipBtn");
-      const status = document.getElementById("slipStatus");
+      const status = document.getElementById("topupStatus");
       btn.disabled = true;
       btn.textContent = "กำลังตรวจสลิปอัตโนมัติ...";
-      status.textContent = "กำลังตรวจสอบกับระบบตรวจสลิป...";
 
       try {
         const slipKey = (siteData.slipVerifyKey || DEFAULT_SLIP_KEY).trim();
         const json = await callSlipApi(slipKey, slipFile);
-
         if (!json || json.success === false || !json.data) {
-          throw new Error((json && (json.message || json.code)) || "สลิปไม่ถูกต้องหรือตรวจสอบไม่ผ่าน");
+          throw new Error((json && (json.message || json.code)) || "สลิปไม่ถูกต้อง");
         }
 
-        const data = json.data;
-        const amount = Number(data.amount || 0);
-        const transRef = String(data.transRef || data.ref || "").trim();
-        if (!transRef || amount <= 0) throw new Error("ไม่พบเลขที่อ้างอิงหรือยอดเงินในสลิป");
-
-        const expectedAcct = String(siteData.bankNumber || "").replace(/\D/g, "");
-        const receiverAcct = String(
-          data.receivingBank?.account || data.receiver?.account?.value || data.receiver?.proxy?.value || ""
-        ).replace(/\D/g, "");
-        if (expectedAcct && receiverAcct && !receiverAcct.includes(expectedAcct) && !expectedAcct.includes(receiverAcct)) {
-          throw new Error("เลขบัญชีผู้รับในสลิปไม่ตรงกับบัญชีร้านค่ะ");
-        }
+        const amount = Number(json.data.amount || 0);
+        const transRef = String(json.data.transRef || json.data.ref || "").trim();
+        if (!transRef || amount <= 0) throw new Error("ไม่พบเลขอ้างอิงหรือยอดเงินในสลิป");
 
         const slipRef = db.collection(DB_SLIPS).doc(transRef);
         if ((await slipRef.get()).exists) throw new Error("สลิปนี้ถูกใช้งานไปแล้วค่ะ");
@@ -917,24 +664,8 @@
         status.textContent = "ตรวจสลิปไม่สำเร็จ: " + (err.message || "เกิดข้อผิดพลาด");
       } finally {
         btn.disabled = false;
-        btn.textContent = "ตรวจสลิป & เติมเงินอัตโนมัติ ♡";
+        btn.textContent = "ตรวจสลิปอัตโนมัติ & เติมเงิน ♡";
       }
-    }
-
-    function renderCategoryPills() {
-      const box = document.getElementById("categoryPills");
-      const cats = ["all", ...new Set(products.map(p => (p.category || "app").trim()).filter(Boolean))];
-      box.innerHTML = cats.map(c => `
-        <button type="button" class="cat-pill ${selectedCategory === c ? "active" : ""}" onclick="selectCategory('${escapeHtml(c)}')">
-          ${c === "all" ? "ทั้งหมด" : escapeHtml(c)}
-        </button>
-      `).join("");
-    }
-
-    function selectCategory(cat) {
-      selectedCategory = cat;
-      renderCategoryPills();
-      renderProducts();
     }
 
     function renderProducts() {
@@ -942,40 +673,29 @@
       const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
       const agentMode = isAgentUser();
 
-      const filtered = products.filter(p => {
-        const catOk = selectedCategory === "all" || (p.category || "app") === selectedCategory;
+      const list = products.filter(p => {
         const text = `${p.name || ""} ${p.desc || ""} ${(p.plans || []).map(pl => pl.label).join(" ")}`.toLowerCase();
-        return catOk && (!q || text.includes(q));
+        return !q || text.includes(q);
       });
 
-      if (!filtered.length) {
-        box.innerHTML = `<div class="panel-card" style="text-align:center; color:var(--text-muted);">ไม่พบสินค้าที่ตรงกับเงื่อนไขค่ะ</div>`;
+      if (!list.length) {
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">ยังไม่มีสินค้าค่ะ</div>`;
         return;
       }
 
-      box.innerHTML = filtered.map(p => {
+      box.innerHTML = list.map(p => {
         const pIdx = products.indexOf(p);
         const plansHtml = (p.plans || []).map((pl, plIdx) => {
-          const normalPrice = Number(pl.price || 0);
-          const agentPrice = Number(pl.agentPrice ?? pl.price ?? 0);
-          const showPrice = agentMode ? agentPrice : normalPrice;
+          const price = agentMode ? Number(pl.agentPrice ?? pl.price ?? 0) : Number(pl.price || 0);
           const stock = Number(pl.stock ?? p.stock ?? 0);
-          const badge = agentMode ? `<span class="role-badge sky" style="margin-left:0; margin-right:5px;">ตัวแทน</span>` : "";
-          const compareHtml = (agentMode && normalPrice > agentPrice)
-            ? `<div class="plan-compare">หน้าร้าน ฿${normalPrice}</div>`
-            : "";
-
           return `
             <div class="plan-row">
               <div>
                 <div style="font-size:13px; font-weight:700;">${escapeHtml(pl.label)}</div>
-                <div class="plan-stock">สต็อก: ${stock}</div>
+                <div style="font-size:11px; color:var(--text-muted);">สต็อก: ${stock}</div>
               </div>
-              <div style="display:flex; align-items:center; gap:9px;">
-                <div class="plan-price-wrap">
-                  <div class="plan-price">${badge}฿${showPrice}</div>
-                  ${compareHtml}
-                </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <strong style="color:var(--accent-deep);">฿${price}</strong>
                 <button type="button" class="btn-buy" ${stock <= 0 ? "disabled" : ""} onclick="buyPlan(${pIdx}, ${plIdx})">${stock <= 0 ? "หมด" : "ซื้อ"}</button>
               </div>
             </div>
@@ -983,15 +703,15 @@
         }).join("");
 
         return `
-          <div class="product-card">
-            <div class="prod-top">
+          <div class="prod-card">
+            <div class="prod-head">
               <img class="prod-thumb" src="${escapeHtml(p.thumb || "https://files.catbox.moe/vps7f3.jpeg")}" alt="${escapeHtml(p.name)}">
               <div>
-                <div class="prod-name">${escapeHtml(p.name)} ${p.badge ? `<span class="mini-tag">${escapeHtml(p.badge)}</span>` : ""}</div>
-                <div class="prod-desc">${escapeHtml(p.desc || "")}</div>
+                <div style="font-size:15.5px; font-weight:700; color:var(--accent-deep);">${escapeHtml(p.name)}</div>
+                <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(p.desc || "")}</div>
               </div>
             </div>
-            <div class="plan-list">${plansHtml}</div>
+            ${plansHtml}
           </div>
         `;
       }).join("");
@@ -1004,46 +724,84 @@
       }
 
       const p = products[pIdx];
-      const pl = p.plans[plIdx];
-      const price = isAgentUser() ? Number(pl.agentPrice ?? pl.price ?? 0) : Number(pl.price || 0);
-      const stock = Number(pl.stock ?? p.stock ?? 0);
+      const pl = p && p.plans && p.plans[plIdx];
+      if (!p || !pl) return;
 
-      if (stock <= 0) return alert("สินค้าหมดสต็อกแล้วค่ะ");
-      if (Number(currentUser.balance || 0) < price) {
-        switchView("topup");
-        return alert("ยอดเงินไม่พอ กรุณาตรวจสลิปเติมเงินก่อนค่ะ");
+      const agentMode = isAgentUser();
+      const price = agentMode ? Number(pl.agentPrice ?? pl.price ?? 0) : Number(pl.price || 0);
+      const userRef = db.collection(DB_USERS).doc(currentUser.id);
+      const appRef = db.collection(DB_APPS).doc(p.id);
+
+      let deliveredInfo = "ได้รับสินค้าแล้วค่ะ";
+      let nextBalance = Number(currentUser.balance || 0);
+
+      try {
+        await db.runTransaction(async (tx) => {
+          const [uSnap, aSnap] = await Promise.all([tx.get(userRef), tx.get(appRef)]);
+          if (!uSnap.exists || !aSnap.exists) throw new Error("ไม่พบข้อมูลบัญชีหรือสินค้าค่ะ");
+
+          const uData = uSnap.data();
+          const aData = aSnap.data();
+          const curBal = Number(uData.balance || 0);
+          if (curBal < price) throw new Error("INSUFFICIENT_BALANCE");
+
+          const plans = Array.isArray(aData.plans) ? aData.plans.map(x => ({ ...x })) : [];
+          const targetPlan = plans[plIdx] || { ...pl };
+          const planStock = Number(targetPlan.stock ?? aData.stock ?? 0);
+          if (planStock <= 0) throw new Error("สินค้าหมดสต็อกแล้วค่ะ");
+
+          const entries = Array.isArray(targetPlan.entries) ? [...targetPlan.entries] : [];
+          const picked = entries.shift() || {};
+          deliveredInfo = picked.productInfo || picked.fullForm || targetPlan.productInfo || targetPlan.fullForm || aData.productInfo || aData.fullForm || "ได้รับสินค้าแล้วค่ะ";
+
+          targetPlan.entries = entries;
+          targetPlan.fullForm = entries[0]?.fullForm || "";
+          targetPlan.productInfo = entries[0]?.productInfo || "";
+          targetPlan.stock = Math.max(0, planStock - 1);
+          if (plans[plIdx]) plans[plIdx] = targetPlan;
+
+          const totalStock = plans.length
+            ? plans.reduce((sum, item) => sum + Number(item.stock ?? 0), 0)
+            : Math.max(0, Number(aData.stock ?? 0) - 1);
+
+          nextBalance = curBal - price;
+          tx.update(userRef, { balance: nextBalance });
+          tx.update(appRef, { plans, stock: totalStock });
+        });
+
+        const orderDoc = {
+          username: currentUser.username,
+          productName: p.name,
+          planLabel: pl.label,
+          price,
+          tier: agentMode ? "agent" : "user",
+          productInfo: deliveredInfo,
+          createdAt: new Date().toISOString()
+        };
+        await db.collection(DB_ORDERS).add(orderDoc);
+
+        currentUser.balance = nextBalance;
+        updateUserUI();
+
+        const appsSnap = await db.collection(DB_APPS).get();
+        products = [];
+        appsSnap.forEach(doc => products.push({ id: doc.id, ...doc.data() }));
+        renderProducts();
+
+        orders.unshift(orderDoc);
+        renderOrders();
+        alert(`สั่งซื้อสำเร็จแล้วค่ะ! ♡\n\n${deliveredInfo}`);
+      } catch (err) {
+        if (err && err.message === "INSUFFICIENT_BALANCE") {
+          switchPage("topup");
+          return alert("ยอดเงินไม่พอ กรุณาส่งซองวอเลตหรือตรวจสลิปก่อนค่ะ");
+        }
+        alert("สั่งซื้อไม่สำเร็จ: " + (err && err.message ? err.message : "เกิดข้อผิดพลาด"));
       }
-      if (!confirm(`ยืนยันสั่งซื้อ ${p.name} - ${pl.label} ราคา ฿${price}?`)) return;
-
-      const entry = (pl.entries && pl.entries[0]) || {};
-      const info = entry.productInfo || entry.fullForm || p.productInfo || p.fullForm || "ได้รับสินค้าแล้วค่ะ";
-
-      await db.collection(DB_USERS).doc(currentUser.id).update({
-        balance: firebase.firestore.FieldValue.increment(-price)
-      });
-
-      const orderDoc = {
-        username: currentUser.username,
-        productName: p.name,
-        planLabel: pl.label,
-        price,
-        tier: isAgentUser() ? "agent" : "user",
-        productInfo: info,
-        createdAt: new Date().toISOString()
-      };
-      await db.collection(DB_ORDERS).add(orderDoc);
-
-      currentUser.balance = Number(currentUser.balance) - price;
-      updateUserUI();
-      orders.unshift(orderDoc);
-      alert(`สั่งซื้อสำเร็จแล้วค่ะ! ♡\n\n${info}`);
     }
 
     async function loadOrders() {
-      if (!currentUser) {
-        renderOrders();
-        return;
-      }
+      if (!currentUser) return renderOrders();
       try {
         const snap = await db.collection(DB_ORDERS).where("username", "==", currentUser.username).get();
         orders = [];
@@ -1056,23 +814,20 @@
     function renderOrders() {
       const box = document.getElementById("ordersList");
       if (!currentUser) {
-        box.innerHTML = `<div class="panel-card" style="text-align:center; color:var(--text-muted);">กรุณาเข้าสู่ระบบเพื่อดูประวัติการสั่งซื้อค่ะ</div>`;
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">กรุณาเข้าสู่ระบบเพื่อดูประวัติการสั่งซื้อค่ะ</div>`;
         return;
       }
       if (!orders.length) {
-        box.innerHTML = `<div class="panel-card" style="text-align:center; color:var(--text-muted);">ยังไม่มีประวัติการสั่งซื้อค่ะ</div>`;
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">ยังไม่มีประวัติการสั่งซื้อค่ะ</div>`;
         return;
       }
       box.innerHTML = orders.map(o => `
-        <div class="order-card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="color:var(--accent-deep); font-size:14px;">${escapeHtml(o.productName)} — ${escapeHtml(o.planLabel)}</strong>
-            <span style="font-size:13px; font-weight:700;">฿${Number(o.price || 0)}</span>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between;">
+            <strong style="color:var(--accent-deep);">${escapeHtml(o.productName)} — ${escapeHtml(o.planLabel)}</strong>
+            <strong>฿${Number(o.price || 0)}</strong>
           </div>
-          <div class="order-info-box">${escapeHtml(o.productInfo || "")}</div>
-          <div class="copy-row">
-            <button type="button" class="btn-copy" onclick="copyText(${JSON.stringify(o.productInfo || "")}, 'คัดลอกข้อมูลสินค้าแล้วค่ะ')">คัดลอกข้อมูลสินค้า</button>
-          </div>
+          <div class="gift-box" style="margin-top:8px; margin-bottom:0; white-space:pre-line;">${escapeHtml(o.productInfo || "")}</div>
         </div>
       `).join("");
     }
@@ -1082,16 +837,25 @@
       siteData = siteSnap.exists ? siteSnap.data() : {};
 
       document.getElementById("shopName").textContent = siteData.shopName || "nongwastore";
-      document.getElementById("topShopName").textContent = (siteData.shopName || "nongwastore") + " ♡";
-      document.getElementById("shopBio").textContent = siteData.bio || "welcome to nongwastore ♡ ☁️ 🍮";
+      document.getElementById("shopBio").textContent = siteData.bio || "welcome to nongwastore ♡";
       if (siteData.bannerImg) document.getElementById("bannerImg").src = siteData.bannerImg;
       if (siteData.profileImg) document.getElementById("profileImg").src = siteData.profileImg;
-      if (siteData.musicUrl) document.getElementById("bgAudio").src = siteData.musicUrl;
 
-      document.getElementById("paymentSummary").innerHTML =
-        `<strong>${escapeHtml(siteData.accountName || "name : ปรียาภัทร")}</strong><br>` +
-        `${escapeHtml(siteData.bankLabel || "kasikorn : 192-111-9751")}<br>` +
-        `Wallet: ${escapeHtml(siteData.walletPhone || "0839106388")}`;
+      const songUrl = (siteData.musicUrl || PUN_SONG_URL).trim();
+      document.getElementById("punAudio").src = songUrl;
+      document.getElementById("musicBtn").title = "เขียว เหลือง แดง (Get high) - PUN, THE TOYS";
+
+      const lineUrl = (siteData.lineOaUrl || siteData.lineUrl || DEFAULT_LINE_OA).trim();
+      document.getElementById("lineOaLink").href = lineUrl;
+
+      const walletPhone = siteData.walletPhone || "0839106388";
+      const bankLabel = siteData.bankLabel || "kasikorn 192-111-9751";
+      const accountName = siteData.accountName || "ปรียาภัทร";
+      document.getElementById("homeGiftSummary").innerHTML =
+        `รับซองอังเปา TrueMoney Wallet · เบอร์: <strong>${escapeHtml(walletPhone)}</strong>`;
+      document.getElementById("topupInfoBox").innerHTML =
+        `<strong>TrueMoney Wallet (รับซองอังเปา):</strong> ${escapeHtml(walletPhone)}<br>` +
+        `<strong>บัญชีรับโอน:</strong> ${escapeHtml(bankLabel)} (${escapeHtml(accountName)})`;
 
       const savedUser = localStorage.getItem("nongwa_logged_user");
       if (savedUser) {
@@ -1111,7 +875,6 @@
       const appsSnap = await db.collection(DB_APPS).get();
       products = [];
       appsSnap.forEach(doc => products.push({ id: doc.id, ...doc.data() }));
-      renderCategoryPills();
       renderProducts();
       loadOrders();
     }
