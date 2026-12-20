@@ -2,8 +2,8 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Admin Dashboard - nongwastore</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin ♡ nongwastore</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,16 +14,11 @@
 
   <style>
     :root {
-      --bg-blush-light: #fdf5f7;
-      --bg-blush-mid: #fae8ed;
-      --surface-white: rgba(255, 255, 255, 0.96);
+      --bg-blush: #fdf5f7;
       --border-blush: #eccad4;
       --accent-main: #d9829b;
       --accent-deep: #b85d78;
       --accent-soft: #fdf0f4;
-      --agent-tone: #b5854b;
-      --agent-bg: #fcf7ef;
-      --agent-border: #ead5b5;
       --text-main: #3b2f34;
       --text-muted: #7a666e;
     }
@@ -36,54 +31,45 @@
     }
 
     body {
-      background: radial-gradient(circle at top, #ffffff 0%, var(--bg-blush-light) 52%, var(--bg-blush-mid) 100%);
+      background: radial-gradient(circle at top, #ffffff 0%, var(--bg-blush) 65%, #f4dce3 100%);
       color: var(--text-main);
       min-height: 100vh;
-      padding: 20px 14px 60px;
+      padding: 20px 14px 80px;
       display: flex;
       justify-content: center;
     }
 
     .container {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
     }
 
     .card {
-      background: var(--surface-white);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid var(--border-blush);
       border-radius: 24px;
-      padding: 20px;
-      box-shadow: 0 10px 25px rgba(184, 93, 120, 0.14);
-      border: 1.5px solid #ffffff;
-      margin-bottom: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(184, 93, 120, 0.12);
     }
 
-    .title {
-      font-size: 18px;
+    .card-title {
+      font-size: 15.5px;
       font-weight: 700;
       color: var(--accent-deep);
-      text-align: center;
-      margin-bottom: 14px;
-    }
-
-    .field-group {
       margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
 
     .field-label {
-      font-size: 13px;
+      display: block;
+      font-size: 12px;
       font-weight: 600;
-      margin-bottom: 4px;
-      display: block;
-      color: var(--text-main);
-    }
-
-    .field-hint {
-      font-size: 11px;
       color: var(--text-muted);
-      margin-bottom: 5px;
-      display: block;
-      line-height: 1.45;
+      margin-bottom: 4px;
     }
 
     .input-box, .textarea-box, .select-box {
@@ -91,808 +77,354 @@
       padding: 10px 12px;
       border-radius: 14px;
       border: 1.5px solid var(--border-blush);
-      outline: none;
-      font-size: 13px;
       background: #ffffff;
       color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 8px;
     }
 
     .textarea-box {
-      min-height: 75px;
+      min-height: 76px;
       resize: vertical;
+      line-height: 1.55;
     }
 
-    .pick-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .pick-img-btn {
-      flex-shrink: 0;
-      padding: 10px 12px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border-blush);
+    .sub-card {
       background: var(--accent-soft);
-      color: var(--accent-deep);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .img-preview-thumb {
-      width: 64px;
-      height: 64px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1.5px solid var(--border-blush);
-      margin-top: 6px;
-      display: block;
-      background: var(--bg-blush-light);
-    }
-
-    .nav-tabs {
-      display: flex;
-      gap: 4px;
-      margin-bottom: 14px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .nav-tabs::-webkit-scrollbar {
-      display: none;
-    }
-
-    .tab-btn {
-      flex-shrink: 0;
-      padding: 9px 12px;
-      border-radius: 16px;
-      background: #ffffff;
-      color: var(--text-main);
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid var(--border-blush);
-      font-size: 12.5px;
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--accent-main), var(--accent-deep));
-      color: #ffffff;
-      border-color: transparent;
-    }
-
-    .tab-content {
-      display: none;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    .app-admin-card {
-      background: #ffffff;
       border: 1.5px solid var(--border-blush);
       border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    .plan-stock-card {
-      background: var(--bg-blush-light);
-      border: 1.5px dashed var(--accent-main);
-      border-radius: 14px;
       padding: 12px;
-      margin-top: 10px;
+      margin-bottom: 12px;
     }
 
-    .agent-item-card {
+    .plan-box {
       background: #ffffff;
-      border: 1px solid var(--border-blush);
+      border: 1.5px dashed var(--border-blush);
       border-radius: 14px;
-      padding: 11px 12px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .btn {
-      width: 100%;
-      padding: 12px;
-      border-radius: 18px;
-      border: none;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      background: linear-gradient(135deg, var(--accent-main), var(--accent-deep));
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(184, 93, 120, 0.25);
+      padding: 10px;
       margin-top: 8px;
     }
 
-    .btn-secondary {
-      background: #ffffff;
-      color: var(--accent-deep);
-      border: 1.5px solid var(--border-blush);
-      box-shadow: none;
+    .btn-main {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 20px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-main), var(--accent-deep));
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .hidden {
-      display: none;
+    .btn-small {
+      background: #ffffff;
+      border: 1.5px solid var(--border-blush);
+      color: var(--accent-deep);
+      padding: 5px 11px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
+
+    .btn-del {
+      background: #ffffff;
+      border: 1px solid #d9829b;
+      color: var(--accent-deep);
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .hidden { display: none !important; }
+    .status-note { text-align: center; font-size: 12.5px; color: var(--text-muted); margin-top: 10px; }
   </style>
 </head>
 <body>
+  <div class="container">
+    <div class="card" id="loginCard">
+      <h2 style="text-align:center; color:var(--accent-deep); margin-bottom:14px;">Admin Login ♡ nongwastore</h2>
+      <form onsubmit="handleLogin(event)">
+        <label class="field-label">อีเมล</label>
+        <input type="email" id="loginEmail" class="input-box" placeholder="nongwarakjeno@gmail.com" required>
+        <label class="field-label">รหัสผ่าน</label>
+        <input type="password" id="loginPass" class="input-box" placeholder="••••••••" required>
+        <button type="submit" class="btn-main">เข้าสู่ระบบ</button>
+        <p id="loginErr" style="color:#b85d78; font-size:12px; text-align:center; margin-top:8px; display:none;">อีเมลหรือรหัสผ่านไม่ถูกต้องค่ะ</p>
+      </form>
+    </div>
 
-<div class="container">
-  <div class="card" id="loginBox">
-    <div class="title">Admin Dashboard - nongwastore</div>
-    <div class="field-group">
-      <label class="field-label">ชื่อบัญชีเข้าสู่ระบบผู้ดูแล</label>
-      <span class="field-hint">ช่องสำหรับพิมพ์ชื่อบัญชีผู้ดูแลระบบเพื่อเข้าใช้งานหน้าหลังบ้าน</span>
-      <input type="text" id="loginInputUser" class="input-box" autocomplete="off" placeholder="กรอกชื่อบัญชีผู้ดูแล">
+    <div id="adminDashboard" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="font-size:18px; font-weight:700; color:var(--accent-deep);">Dashboard ♡ nongwastore</div>
+        <button type="button" class="btn-small" onclick="handleLogout()">ออกระบบ</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>1. ข้อมูลร้าน &amp; เพลง</span></div>
+        <label class="field-label">ชื่อร้าน</label>
+        <input type="text" id="shopNameInput" class="input-box">
+        <label class="field-label">ไบโอร้าน</label>
+        <textarea id="shopBioInput" class="textarea-box"></textarea>
+        <label class="field-label">ลิงก์ Line OA</label>
+        <input type="url" id="lineOaInput" class="input-box">
+        <label class="field-label">ลิงก์เพลง (.mp3)</label>
+        <input type="url" id="musicUrlInput" class="input-box">
+        <div class="grid-2">
+          <div>
+            <label class="field-label">รูปแบนเนอร์</label>
+            <input type="text" id="bannerImgInput" class="input-box">
+          </div>
+          <div>
+            <label class="field-label">รูปโปรไฟล์</label>
+            <input type="text" id="profileImgInput" class="input-box">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>2. สินค้า &amp; ข้อมูลสินค้า (สำหรับคัดลอก)</span>
+          <button type="button" class="btn-small" onclick="addProduct()">+ เพิ่มสินค้า</button>
+        </div>
+        <div id="productsEditor"></div>
+      </div>
+
+      <button type="button" class="btn-main" id="saveBtn" onclick="saveAll()">บันทึกข้อมูลทั้งหมด ♡</button>
+      <div class="status-note" id="statusNote"></div>
     </div>
-    <div class="field-group">
-      <label class="field-label">รหัสผ่านเข้าสู่ระบบผู้ดูแล</label>
-      <span class="field-hint">ช่องสำหรับพิมพ์รหัสผ่านผู้ดูแลระบบ</span>
-      <input type="password" id="loginInputPass" class="input-box" autocomplete="off" placeholder="กรอกรหัสผ่านผู้ดูแล">
-    </div>
-    <button type="button" class="btn" onclick="handleLogin()">เข้าสู่ระบบแอดมิน</button>
   </div>
 
-  <div id="dashboardBox" class="hidden">
-    <div class="nav-tabs">
-      <button type="button" class="tab-btn active" onclick="switchAdminTab('general', this)">1. ร้านค้า</button>
-      <button type="button" class="tab-btn" onclick="switchAdminTab('apps', this)">2. แอพ & สต็อก</button>
-      <button type="button" class="tab-btn" onclick="switchAdminTab('wallet', this)">3. เติมเงิน</button>
-      <button type="button" class="tab-btn" onclick="switchAdminTab('agents', this)">4. ยศตัวแทน</button>
-      <button type="button" class="tab-btn" onclick="switchAdminTab('account', this)">5. บัญชีแอดมิน</button>
-    </div>
+  <script>
+    const AUTH_EMAIL = "nongwarakjeno@gmail.com";
+    const AUTH_PASS = "16112009";
 
-    <div class="tab-content active" id="tab-general">
-      <div class="card">
-        <div class="title">ข้อมูลโปรไฟล์ร้าน nongwastore</div>
-        <div class="field-group">
-          <label class="field-label">ชื่อร้าน</label>
-          <span class="field-hint">ข้อความชื่อร้านที่จะแสดงบนหน้าเว็บหลัก</span>
-          <input type="text" id="cfgShopName" class="input-box">
-        </div>
-        <div class="field-group">
-          <label class="field-label">คำอธิบายร้าน (Bio)</label>
-          <span class="field-hint">ข้อความต้อนรับหรือกติการ้านใต้ชื่อร้าน</span>
-          <textarea id="cfgShopBio" class="textarea-box"></textarea>
-        </div>
-        <div class="field-group">
-          <label class="field-label">รูปแบนเนอร์</label>
-          <span class="field-hint">เลือกรูปจากโทรศัพท์หรือวางลิงก์รูปภาพ/GIF ส่วนหัวร้าน</span>
-          <div class="pick-row">
-            <input type="text" id="cfgBanner" class="input-box" oninput="updatePreviewImg('cfgBanner', 'previewBanner')">
-            <button type="button" class="pick-img-btn" onclick="triggerPhoneImagePick(val => { document.getElementById('cfgBanner').value = val; updatePreviewImg('cfgBanner', 'previewBanner'); }, 900, 0.78)">เลือกรูป</button>
-          </div>
-          <img id="previewBanner" class="img-preview-thumb" src="https://files.catbox.moe/b0y22y.gif" alt="Preview Banner">
-        </div>
-        <div class="field-group">
-          <label class="field-label">รูปโปรไฟล์</label>
-          <span class="field-hint">เลือกรูปจากโทรศัพท์หรือวางลิงก์รูปโปรไฟล์วงกลมของร้าน</span>
-          <div class="pick-row">
-            <input type="text" id="cfgProfile" class="input-box" oninput="updatePreviewImg('cfgProfile', 'previewProfile')">
-            <button type="button" class="pick-img-btn" onclick="triggerPhoneImagePick(val => { document.getElementById('cfgProfile').value = val; updatePreviewImg('cfgProfile', 'previewProfile'); }, 600, 0.78)">เลือกรูป</button>
-          </div>
-          <img id="previewProfile" class="img-preview-thumb" src="https://files.catbox.moe/vps7f3.jpeg" alt="Preview Profile">
-        </div>
-        <div class="field-group">
-          <label class="field-label">URL คอนแทคแจ้งปัญหา</label>
-          <span class="field-hint">ลิงก์ติดต่อแอดมิน เช่น ลิงก์ LINE เมื่อกดปุ่มแจ้งปัญหา</span>
-          <input type="text" id="cfgLineOa" class="input-box">
-        </div>
-        <div class="field-group">
-          <label class="field-label">URL เพลง (.mp3)</label>
-          <span class="field-hint">ลิงก์ไฟล์เสียง .mp3 ที่เล่นเมื่อแตะหน้าเว็บ</span>
-          <input type="text" id="cfgMusic" class="input-box">
-        </div>
-        <button type="button" class="btn" onclick="saveGeneralConfig()">บันทึกข้อมูลหน้าร้าน</button>
-      </div>
-    </div>
-
-    <div class="tab-content" id="tab-apps">
-      <div class="card">
-        <div class="title">จัดการสินค้า หมวดหมู่ & สต็อก</div>
-        <div id="appsListContainer"></div>
-        <button type="button" class="btn btn-secondary" onclick="addNewAppBox()">+ เพิ่มกล่องสินค้าใหม่</button>
-        <button type="button" class="btn" onclick="saveAllApps()">บันทึกรายการสินค้า & สต็อกทั้งหมด</button>
-      </div>
-    </div>
-
-    <div class="tab-content" id="tab-wallet">
-      <div class="card">
-        <div class="title">เติมเครดิตผู้ใช้</div>
-        <div class="field-group">
-          <label class="field-label">ชื่อผู้ใช้ (Username)</label>
-          <span class="field-hint">กรอกชื่อบัญชีผู้ใช้ของลูกค้าที่ต้องการเติมเงินให้</span>
-          <input type="text" id="targetUsername" class="input-box" placeholder="กรอก username">
-        </div>
-        <div class="field-group">
-          <label class="field-label">จำนวนเงินที่ต้องการเติม (บาท)</label>
-          <span class="field-hint">กรอกจำนวนเงินเป็นตัวเลขที่จะบวกเพิ่มเข้ากระเป๋า</span>
-          <input type="number" id="addBalanceAmount" class="input-box" placeholder="เช่น 100">
-        </div>
-        <button type="button" class="btn" onclick="adminAddBalance()">เติมเงินเข้าระบบ</button>
-      </div>
-    </div>
-
-    <div class="tab-content" id="tab-agents">
-      <div class="card">
-        <div class="title">จัดการยศตัวแทนจำหน่าย</div>
-        <div class="field-group">
-          <label class="field-label">พิมพ์ชื่อผู้ใช้ (Username) ที่ต้องการปรับยศเป็นตัวแทน</label>
-          <span class="field-hint">กรอก username ลูกค้าเดิมเพื่อปรับยศ หรือกรอกชื่อใหม่เพื่อสร้างบัญชีตัวแทน</span>
-          <input type="text" id="targetAgentUsername" class="input-box" placeholder="กรอก username ลูกค้า">
-        </div>
-        <div class="field-group">
-          <label class="field-label">รหัสผ่านสำหรับยูสตัวแทนใหม่</label>
-          <span class="field-hint">กรอกเฉพาะกรณีสร้างยูสตัวแทนใหม่ที่ยังไม่มีในระบบ (หากมีบัญชีอยู่แล้วเว้นว่างได้)</span>
-          <input type="password" id="targetAgentPassword" class="input-box" autocomplete="off" placeholder="เว้นว่างได้หากมี username นี้แล้ว">
-        </div>
-        <button type="button" class="btn" onclick="grantAgentRole()">+ แต่งตั้งเป็นตัวแทน (ได้ราคาตัวแทนทันที)</button>
-
-        <h4 style="font-size:13.5px; font-weight:700; color:var(--accent-deep); margin:18px 0 8px;">รายชื่อตัวแทนในระบบปัจจุบัน:</h4>
-        <div id="agentsListContainer"></div>
-      </div>
-    </div>
-
-    <div class="tab-content" id="tab-account">
-      <div class="card">
-        <div class="title">บัญชีแอดมิน</div>
-        <div class="field-group">
-          <label class="field-label">Username แอดมิน</label>
-          <span class="field-hint">ชื่อบัญชีสำหรับเข้าสู่ระบบหลังบ้าน</span>
-          <input type="text" id="newAdminUser" class="input-box" autocomplete="off">
-        </div>
-        <div class="field-group">
-          <label class="field-label">อีเมลสำหรับผูกบัญชีผู้ดูแล</label>
-          <span class="field-hint">ช่องสำหรับกรอกหรืออัปเดตอีเมลบัญชีผู้ดูแลในฐานข้อมูล</span>
-          <input type="email" id="newAdminEmail" class="input-box" autocomplete="off" placeholder="กรอกอีเมลหากต้องการเปลี่ยน">
-        </div>
-        <div class="field-group">
-          <label class="field-label">รหัสผ่านใหม่</label>
-          <span class="field-hint">กรอกรหัสผ่านใหม่หากต้องการเปลี่ยน (ปล่อยว่างไว้หากใช้รหัสเดิม)</span>
-          <input type="password" id="newAdminPass" class="input-box" autocomplete="off" placeholder="ปล่อยว่างหากไม่เปลี่ยน">
-        </div>
-        <button type="button" class="btn" onclick="updateAdminCredentials()">บันทึกข้อมูลแอดมิน</button>
-        <button type="button" class="btn btn-secondary" onclick="logout()">ออกจากระบบ</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<input type="file" id="phoneImagePickerInput" accept="image/*" style="display:none;">
-
-<script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyCkcPDpXEX4Hopb8d7qJu1UypTKXEC0rqw",
-    authDomain: "butterbear-d2afd.firebaseapp.com",
-    projectId: "butterbear-d2afd",
-    storageBucket: "butterbear-d2afd.firebasestorage.app",
-    messagingSenderId: "721696079994",
-    appId: "1:721696079994:web:e1cf38eb821aae3561bbc3",
-    measurementId: "G-GBTV8DVBR3"
-  };
-
-  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-  const db = firebase.firestore();
-
-  const DB_SITE = "nongwa_site";
-  const DB_APPS = "nongwa_apps";
-  const DB_USERS = "nongwa_users";
-  const FORM_SEPARATOR = "\n===\n";
-
-  let adminUser = "nongwakiki";
-  let adminEmail = "nongwarakjeno@gmail.com";
-  let adminPass = "16112009";
-  let appsEditData = [];
-  let activeSlotIndexMap = {};
-
-  function updatePreviewImg(inputId, previewId) {
-    const val = (document.getElementById(inputId).value || "").trim();
-    const imgEl = document.getElementById(previewId);
-    if (imgEl && val) imgEl.src = val;
-  }
-
-  function compressImageFile(file, maxSize, quality) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          let w = img.width;
-          let h = img.height;
-          if (w > maxSize || h > maxSize) {
-            if (w >= h) {
-              h = Math.round((h * maxSize) / w);
-              w = maxSize;
-            } else {
-              w = Math.round((w * maxSize) / h);
-              h = maxSize;
-            }
-          }
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, w);
-          canvas.height = Math.max(1, h);
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-          const isGif = file.type === "image/gif";
-          if (isGif && file.size <= 550000) {
-            resolve(String(reader.result));
-            return;
-          }
-          const outType = file.type === "image/png" ? "image/png" : "image/jpeg";
-          const dataUrl = outType === "image/png"
-            ? canvas.toDataURL("image/png")
-            : canvas.toDataURL("image/jpeg", quality);
-          resolve(dataUrl);
-        };
-        img.onerror = () => reject(new Error("ไม่สามารถอ่านไฟล์รูปภาพได้"));
-        img.src = reader.result;
-      };
-      reader.onerror = () => reject(new Error("ไม่สามารถเปิดไฟล์จากเครื่องได้"));
-      reader.readAsDataURL(file);
-    });
-  }
-
-  function triggerPhoneImagePick(onPicked, maxSize = 640, quality = 0.78) {
-    const picker = document.getElementById("phoneImagePickerInput");
-    picker.value = "";
-    picker.onchange = async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        const resultStr = await compressImageFile(file, maxSize, quality);
-        onPicked(resultStr);
-      } catch (err) {
-        alert(err.message || "เลือกรูปภาพไม่สำเร็จ");
-      }
+    const firebaseConfig = {
+      apiKey: "AIzaSyCkcPDpXEX4Hopb8d7qJu1UypTKXEC0rqw",
+      authDomain: "butterbear-d2afd.firebaseapp.com",
+      projectId: "butterbear-d2afd",
+      storageBucket: "butterbear-d2afd.firebasestorage.app",
+      messagingSenderId: "721696079994",
+      appId: "1:721696079994:web:e1cf38eb821aae3561bbc3",
+      measurementId: "G-GBTV8DVBR3"
     };
-    picker.click();
-  }
 
-  async function pickAppThumbFromPhone(aIdx) {
-    triggerPhoneImagePick(val => {
-      appsEditData[aIdx].thumb = val;
-      renderAppsEditor();
-    }, 600, 0.78);
-  }
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
 
-  async function ensureAdminUserExists() {
-    const adminRef = db.collection(DB_USERS).doc(adminUser);
-    const snap = await adminRef.get();
-    if (!snap.exists) {
-      await adminRef.set({
-        username: adminUser,
-        email: adminEmail,
-        password: adminPass,
-        balance: 99999,
-        role: "admin",
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-    } else {
-      await adminRef.update({
-        role: "admin",
-        email: adminEmail,
-        password: adminPass
-      });
+    const DB_SITE = "nongwa_site";
+    const DB_APPS = "nongwa_apps";
+
+    let productsData = [];
+
+    function escapeHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
-  }
 
-  async function handleLogin() {
-    const inputVal = document.getElementById("loginInputUser").value.trim().toLowerCase();
-    const p = document.getElementById("loginInputPass").value.trim();
-
-    const isMatch = (inputVal === adminUser.toLowerCase() || inputVal === adminEmail.toLowerCase()) && (p === adminPass);
-    if (isMatch) {
-      await ensureAdminUserExists();
-      document.getElementById("loginBox").classList.add("hidden");
-      document.getElementById("dashboardBox").classList.remove("hidden");
-      loadAllAdminData();
-      listenAgentsList();
-    } else {
-      alert("ข้อมูลเข้าสู่ระบบแอดมินไม่ถูกต้อง");
+    function setNote(msg) {
+      document.getElementById("statusNote").textContent = msg || "";
     }
-  }
 
-  function switchAdminTab(name, btnEl) {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
-    if (btnEl) btnEl.classList.add("active");
-    document.getElementById(`tab-${name}`).classList.add("active");
-  }
-
-  function loadAllAdminData() {
-    db.collection(DB_SITE).doc("config").get().then(doc => {
-      const d = doc.exists ? doc.data() : {};
-      const bannerVal = d.bannerImg || "https://files.catbox.moe/b0y22y.gif";
-      const profileVal = d.profileImg || "https://files.catbox.moe/vps7f3.jpeg";
-      document.getElementById("cfgShopName").value = d.shopName || "nongwastore";
-      document.getElementById("cfgShopBio").value = d.shopBio || "welcome to nongwastore ♡";
-      document.getElementById("cfgBanner").value = bannerVal;
-      document.getElementById("cfgProfile").value = profileVal;
-      document.getElementById("cfgLineOa").value = d.lineOaUrl || "https://lin.ee/5PV9gJz";
-      document.getElementById("cfgMusic").value = d.musicUrl || "https://files.catbox.moe/6d22m4.mp3";
-      updatePreviewImg("cfgBanner", "previewBanner");
-      updatePreviewImg("cfgProfile", "previewProfile");
+    window.addEventListener("DOMContentLoaded", () => {
+      if (sessionStorage.getItem("nongwa_store_admin") === "true") openDashboard();
     });
 
-    document.getElementById("newAdminUser").value = adminUser;
-    document.getElementById("newAdminEmail").value = "";
-    document.getElementById("newAdminPass").value = "";
-
-    db.collection(DB_APPS).orderBy("order", "asc").get().then(snap => {
-      appsEditData = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      renderAppsEditor();
-    });
-  }
-
-  function renderAppsEditor() {
-    const box = document.getElementById("appsListContainer");
-    box.innerHTML = "";
-
-    appsEditData.forEach((app, aIdx) => {
-      const card = document.createElement("div");
-      card.className = "app-admin-card";
-
-      let plansHtml = "";
-      (app.plans || []).forEach((p, pIdx) => {
-        const stockArr = Array.isArray(p.stock) ? p.stock : [];
-        const stockStr = stockArr.join(FORM_SEPARATOR);
-        const currentSlotIdx = activeSlotIndexMap[`${aIdx}_${pIdx}`] || 0;
-        const slotOptions = stockArr.length
-          ? stockArr.map((item, sIdx) => `<option value="${sIdx}" ${sIdx === currentSlotIdx ? "selected" : ""}>เลขสต็อก #${sIdx + 1} (${String(item).split("\n")[0].slice(0, 22)})</option>`).join("")
-          : `<option value="">ยังไม่มีเลขสต็อก</option>`;
-
-        plansHtml += `
-          <div class="plan-stock-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong style="font-size:12.5px; color:var(--accent-deep);">แพ็กเกจที่ ${pIdx + 1}</strong>
-              <button type="button" style="background:#fce7f3; border:none; color:var(--accent-deep); border-radius:10px; padding:3px 9px; cursor:pointer; font-weight:700; font-size:11.5px;" onclick="removePlan(${aIdx}, ${pIdx})">ลบแพ็กเกจ</button>
-            </div>
-
-            <div style="display:flex; gap:6px; margin-bottom:8px;">
-              <div style="flex:1;">
-                <span class="field-hint">รหัสสต็อก (SKU)</span>
-                <input type="text" class="input-box" value="${escapeAttr(p.sku || "")}" style="font-weight:700;" placeholder="เช่น #01" oninput="appsEditData[${aIdx}].plans[${pIdx}].sku=this.value">
-              </div>
-              <div style="flex:2;">
-                <span class="field-hint">ชื่อแพ็กเกจ</span>
-                <input type="text" class="input-box" value="${escapeAttr(p.name)}" placeholder="เช่น 30 วัน" oninput="appsEditData[${aIdx}].plans[${pIdx}].name=this.value">
-              </div>
-            </div>
-
-            <div style="display:flex; gap:6px; margin-bottom:8px;">
-              <div style="flex:1;">
-                <span class="field-hint">ราคาปกติ (บาท)</span>
-                <input type="number" class="input-box" value="${p.price || 0}" placeholder="ราคาปกติ" oninput="appsEditData[${aIdx}].plans[${pIdx}].price=parseFloat(this.value)||0">
-              </div>
-              <div style="flex:1;">
-                <span class="field-hint">ราคาตัวแทน (บาท)</span>
-                <input type="number" class="input-box" value="${p.agentPrice || 0}" style="border-color:var(--agent-border); background:var(--agent-bg);" placeholder="ราคาตัวแทน" oninput="appsEditData[${aIdx}].plans[${pIdx}].agentPrice=parseFloat(this.value)||0">
-              </div>
-              <div style="flex:1;">
-                <span class="field-hint">ต้นทุน (บาท)</span>
-                <input type="number" class="input-box" value="${p.cost || 0}" placeholder="ต้นทุน" oninput="appsEditData[${aIdx}].plans[${pIdx}].cost=parseFloat(this.value)||0">
-              </div>
-            </div>
-
-            <div style="margin-bottom:8px;">
-              <label style="font-size:11.5px; font-weight:700; color:var(--accent-deep); display:block; margin-bottom:2px;">เลือกรหัส / เลขสต็อก</label>
-              <span class="field-hint">เลือกเลขสต็อกที่ต้องการดูหรือแก้ไขรายชิ้น และแก้ไขข้อความในช่องด้านล่างได้ทันที</span>
-              <select class="select-box" style="margin-bottom:6px;" onchange="previewStockSlot(${aIdx}, ${pIdx}, this.value)">${slotOptions}</select>
-              <textarea id="slot-preview-${aIdx}-${pIdx}" class="textarea-box" style="font-size:11.5px; min-height:54px;" placeholder="ข้อมูลของเลขสต็อกที่เลือก" oninput="updateSingleSlot(${aIdx}, ${pIdx}, this.value)">${escapeText(stockArr[currentSlotIdx] || "")}</textarea>
-            </div>
-
-            <div style="margin-bottom:8px;">
-              <label style="font-size:11.5px; font-weight:700; color:var(--text-main); display:block; margin-bottom:2px;">ข้อความแนบเพิ่มเติม (ฟอร์ม/คำแนะนำ)</label>
-              <span class="field-hint">ข้อความที่จะแนบไปพร้อมข้อมูลสินค้าให้ลูกค้าเมื่อสั่งซื้อสำเร็จ</span>
-              <textarea class="textarea-box" style="font-size:11.5px; min-height:56px;" placeholder="ข้อความแนบเพิ่มเติมให้ลูกค้า" oninput="appsEditData[${aIdx}].plans[${pIdx}].storeTemplate=this.value">${escapeText(p.storeTemplate || "")}</textarea>
-            </div>
-
-            <div>
-              <label style="font-size:11.5px; font-weight:700; color:var(--accent-deep); display:block; margin-bottom:2px;">ช่องใส่สต็อกทั้งหมด</label>
-              <span class="field-hint">กรอกข้อมูลสินค้าแต่ละชิ้น (เช่น เมล/รหัสผ่าน/โค้ด) โดยคั่นแต่ละชิ้นด้วย ===</span>
-              <textarea id="all-stock-${aIdx}-${pIdx}" class="textarea-box" style="font-size:11.5px; font-family:monospace; min-height:76px;" placeholder="ข้อมูลชิ้นที่ 1&#10;===&#10;ข้อมูลชิ้นที่ 2" oninput="updateStock(${aIdx}, ${pIdx}, this.value)">${escapeText(stockStr)}</textarea>
-            </div>
-
-            <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">
-              คงเหลือในสต็อก: <strong style="color:var(--accent-deep); font-size:12px;">${stockArr.length}</strong> ชิ้น
-            </div>
-          </div>
-        `;
-      });
-
-      const thumbSrc = app.thumb || "https://files.catbox.moe/vps7f3.jpeg";
-      card.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong style="color:var(--accent-deep);">สินค้าที่ ${aIdx + 1}</strong>
-          <button type="button" style="background:#fce7f3; border:none; color:var(--accent-deep); border-radius:10px; padding:4px 8px; font-size:12px; cursor:pointer; font-weight:700;" onclick="deleteApp(${aIdx})">ลบสินค้า</button>
-        </div>
-        <div class="field-group">
-          <label class="field-label">ชื่อสินค้า</label>
-          <span class="field-hint">ชื่อสินค้าหลักที่จะแสดงบนการ์ดหน้าร้าน</span>
-          <input type="text" class="input-box" value="${escapeAttr(app.name)}" oninput="appsEditData[${aIdx}].name=this.value">
-        </div>
-        <div class="field-group">
-          <label class="field-label">รูปปกสินค้า</label>
-          <span class="field-hint">เลือกรูปจากโทรศัพท์หรือวางลิงก์รูปภาพปกของสินค้า</span>
-          <div class="pick-row">
-            <input type="text" id="app-thumb-input-${aIdx}" class="input-box" value="${escapeAttr(app.thumb)}" oninput="appsEditData[${aIdx}].thumb=this.value; updatePreviewImg('app-thumb-input-${aIdx}', 'app-thumb-preview-${aIdx}');">
-            <button type="button" class="pick-img-btn" onclick="pickAppThumbFromPhone(${aIdx})">เลือกรูป</button>
-          </div>
-          <img id="app-thumb-preview-${aIdx}" class="img-preview-thumb" src="${escapeAttr(thumbSrc)}" alt="Preview Thumb">
-        </div>
-        <div class="field-group">
-          <label class="field-label">คำอธิบายสินค้า</label>
-          <span class="field-hint">รายละเอียดหรือเงื่อนไขสินค้าที่จะขึ้นด้านบนตอนกดเลือกแพ็กเกจ</span>
-          <input type="text" class="input-box" value="${escapeAttr(app.desc || "")}" oninput="appsEditData[${aIdx}].desc=this.value">
-        </div>
-        <div class="field-group">
-          <label class="field-label">หมวดหมู่สินค้า</label>
-          <span class="field-hint">ตั้งชื่อหมวดหมู่สำหรับกรองสินค้าหน้าบ้าน</span>
-          <input type="text" class="input-box" value="${escapeAttr(app.category || "ทั่วไป")}" oninput="appsEditData[${aIdx}].category=this.value">
-        </div>
-        <div style="display:flex; gap:8px; margin-bottom:10px;">
-          <div style="flex:1;">
-            <label class="field-label">ป้ายแท็ก</label>
-            <span class="field-hint">ป้ายมุมซ้ายบนรูปสินค้า</span>
-            <select class="select-box" onchange="onTagChange(${aIdx}, this.value)">
-              <option value="" ${!app.tag ? "selected" : ""}>ไม่มี</option>
-              <option value="sale" ${app.tag === "sale" ? "selected" : ""}>ลดราคา (%)</option>
-              <option value="hot" ${app.tag === "hot" ? "selected" : ""}>ยอดฮิต</option>
-              <option value="pop" ${app.tag === "pop" ? "selected" : ""}>แนะนำ</option>
-            </select>
-          </div>
-          <div style="flex:1; display:${app.tag === "sale" ? "block" : "none"};" id="discount-box-${aIdx}">
-            <label class="field-label">ลดกี่เปอร์เซ็นต์ (%)</label>
-            <span class="field-hint">ตัวเลข % ที่จะแสดงบนป้ายลดราคา</span>
-            <input type="number" class="input-box" value="${app.discountPercent || ""}" oninput="appsEditData[${aIdx}].discountPercent=parseFloat(this.value)||0">
-          </div>
-        </div>
-        ${plansHtml}
-        <button type="button" class="btn btn-secondary" style="padding:8px; font-size:12px; margin-top:8px;" onclick="addPlanToApp(${aIdx})">+ เพิ่มแพ็กเกจ</button>
-      `;
-      box.appendChild(card);
-    });
-  }
-
-  function previewStockSlot(aIdx, pIdx, val) {
-    const idx = parseInt(val, 10);
-    if (isNaN(idx)) return;
-    activeSlotIndexMap[`${aIdx}_${pIdx}`] = idx;
-    const stockArr = appsEditData[aIdx].plans[pIdx].stock || [];
-    const ta = document.getElementById(`slot-preview-${aIdx}-${pIdx}`);
-    if (ta) ta.value = stockArr[idx] || "";
-  }
-
-  function updateSingleSlot(aIdx, pIdx, val) {
-    const key = `${aIdx}_${pIdx}`;
-    const idx = activeSlotIndexMap[key] !== undefined ? activeSlotIndexMap[key] : 0;
-    const stockArr = appsEditData[aIdx].plans[pIdx].stock || [];
-    if (stockArr.length === 0) stockArr.push(val);
-    else stockArr[idx] = val;
-    appsEditData[aIdx].plans[pIdx].stock = stockArr;
-    const allTa = document.getElementById(`all-stock-${aIdx}-${pIdx}`);
-    if (allTa) allTa.value = stockArr.join(FORM_SEPARATOR);
-  }
-
-  function onTagChange(aIdx, val) {
-    appsEditData[aIdx].tag = val;
-    const discountInputBox = document.getElementById(`discount-box-${aIdx}`);
-    if (val === "sale") {
-      discountInputBox.style.display = "block";
-    } else {
-      discountInputBox.style.display = "none";
-      appsEditData[aIdx].discountPercent = 0;
-    }
-  }
-
-  function updateStock(aIdx, pIdx, text) {
-    if (!text || !text.trim()) {
-      appsEditData[aIdx].plans[pIdx].stock = [];
-      return;
-    }
-    appsEditData[aIdx].plans[pIdx].stock = text.split(/\n?===\n?/).map(s => s.trim()).filter(s => s.length > 0);
-  }
-
-  function addPlanToApp(aIdx) {
-    if (!appsEditData[aIdx].plans) appsEditData[aIdx].plans = [];
-    appsEditData[aIdx].plans.push({
-      sku: `#SKU-${appsEditData[aIdx].plans.length + 1}`,
-      name: "แพ็กเกจใหม่",
-      price: 50,
-      agentPrice: 40,
-      cost: 30,
-      storeTemplate: "",
-      stock: []
-    });
-    renderAppsEditor();
-  }
-
-  function removePlan(aIdx, pIdx) {
-    appsEditData[aIdx].plans.splice(pIdx, 1);
-    renderAppsEditor();
-  }
-
-  function addNewAppBox() {
-    appsEditData.push({
-      name: "สินค้าใหม่",
-      thumb: "https://files.catbox.moe/vps7f3.jpeg",
-      desc: "",
-      category: "ทั่วไป",
-      tag: "",
-      discountPercent: 0,
-      order: appsEditData.length,
-      plans: [{
-        sku: "#SKU-01",
-        name: "30 วัน",
-        price: 50,
-        agentPrice: 40,
-        cost: 30,
-        storeTemplate: "",
-        stock: []
-      }]
-    });
-    renderAppsEditor();
-  }
-
-  function deleteApp(aIdx) {
-    if (confirm("ต้องการลบสินค้านี้ใช่หรือไม่")) {
-      appsEditData.splice(aIdx, 1);
-      renderAppsEditor();
-    }
-  }
-
-  async function saveAllApps() {
-    const batch = db.batch();
-    const snap = await db.collection(DB_APPS).get();
-    snap.docs.forEach(d => batch.delete(d.ref));
-
-    appsEditData.forEach((app, idx) => {
-      const ref = db.collection(DB_APPS).doc(`app_${idx}`);
-      batch.set(ref, {
-        name: app.name || "สินค้า",
-        thumb: app.thumb || "",
-        desc: app.desc || "",
-        category: (app.category && app.category.trim()) ? app.category.trim() : "ทั่วไป",
-        tag: app.tag || "",
-        discountPercent: parseFloat(app.discountPercent) || 0,
-        order: idx,
-        plans: app.plans || []
-      });
-    });
-
-    await batch.commit();
-    alert("บันทึกสินค้าและสต็อกเรียบร้อยแล้ว");
-  }
-
-  async function saveGeneralConfig() {
-    const payload = {
-      shopName: document.getElementById("cfgShopName").value.trim(),
-      shopBio: document.getElementById("cfgShopBio").value.trim(),
-      bannerImg: document.getElementById("cfgBanner").value.trim(),
-      profileImg: document.getElementById("cfgProfile").value.trim(),
-      lineOaUrl: document.getElementById("cfgLineOa").value.trim(),
-      musicUrl: document.getElementById("cfgMusic").value.trim(),
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    };
-    await db.collection(DB_SITE).doc("config").set(payload, { merge: true });
-    alert("บันทึกข้อมูลหน้าร้านเรียบร้อยแล้ว");
-  }
-
-  async function adminAddBalance() {
-    const uName = document.getElementById("targetUsername").value.trim();
-    const amount = parseFloat(document.getElementById("addBalanceAmount").value.trim());
-    if (!uName || isNaN(amount)) return alert("กรอกข้อมูลให้ครบถ้วน");
-
-    const uRef = db.collection(DB_USERS).doc(uName);
-    const snap = await uRef.get();
-    if (!snap.exists) return alert(`ไม่พบผู้ใช้ "${uName}"`);
-
-    const newBal = parseFloat(snap.data().balance || 0) + amount;
-    await uRef.update({ balance: newBal });
-    alert(`เติมเงินให้ "${uName}" สำเร็จ +฿${amount.toFixed(2)} (ยอดคงเหลือ ฿${newBal.toFixed(2)})`);
-    document.getElementById("addBalanceAmount").value = "";
-  }
-
-  async function grantAgentRole() {
-    const uName = document.getElementById("targetAgentUsername").value.trim();
-    const password = document.getElementById("targetAgentPassword").value.trim();
-
-    if (!uName) return alert("กรุณากรอก Username ของตัวแทน");
-
-    const uRef = db.collection(DB_USERS).doc(uName);
-    const snap = await uRef.get();
-
-    if (!snap.exists) {
-      if (!password) {
-        return alert("ไม่พบยูสนี้ในระบบ กรุณากรอกรหัสผ่านเพื่อสร้างยูสตัวแทนใหม่");
+    function handleLogin(e) {
+      e.preventDefault();
+      const em = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pw = document.getElementById("loginPass").value.trim();
+      if (em === AUTH_EMAIL.toLowerCase() && pw === AUTH_PASS) {
+        sessionStorage.setItem("nongwa_store_admin", "true");
+        openDashboard();
+      } else {
+        document.getElementById("loginErr").style.display = "block";
       }
-      await uRef.set({
-        username: uName,
-        password: password,
-        balance: 0,
-        role: "agent",
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-      alert(`สร้างยูสตัวแทน "${uName}" สำเร็จแล้ว`);
-    } else {
-      const updates = { role: "agent" };
-      if (password) updates.password = password;
-      await uRef.update(updates);
-      alert(`แต่งตั้ง "${uName}" เป็นตัวแทนเรียบร้อยแล้ว`);
     }
 
-    document.getElementById("targetAgentUsername").value = "";
-    document.getElementById("targetAgentPassword").value = "";
-  }
+    function handleLogout() {
+      sessionStorage.removeItem("nongwa_store_admin");
+      location.reload();
+    }
 
-  function listenAgentsList() {
-    db.collection(DB_USERS).where("role", "==", "agent").onSnapshot(snap => {
-      const box = document.getElementById("agentsListContainer");
-      box.innerHTML = "";
-      if (snap.empty) {
-        box.innerHTML = `<p style="font-size:12px; color:var(--text-muted);">ยังไม่มีตัวแทนในระบบ</p>`;
+    async function openDashboard() {
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.remove("hidden");
+      setNote("กำลังโหลดข้อมูล...");
+
+      const siteSnap = await db.collection(DB_SITE).doc("main").get();
+      const site = siteSnap.exists ? siteSnap.data() : {};
+      document.getElementById("shopNameInput").value = site.shopName || "nongwastore";
+      document.getElementById("shopBioInput").value = site.bio || "welcome to nongwastore ♡";
+      document.getElementById("lineOaInput").value = site.lineOa || "https://lin.ee/5PV9gJz";
+      document.getElementById("musicUrlInput").value = site.musicUrl || "https://files.catbox.moe/6d22m4.mp3";
+      document.getElementById("bannerImgInput").value = site.bannerImg || "https://files.catbox.moe/b0y22y.gif";
+      document.getElementById("profileImgInput").value = site.profileImg || "https://files.catbox.moe/vps7f3.jpeg";
+
+      const appsSnap = await db.collection(DB_APPS).get();
+      productsData = [];
+      appsSnap.forEach(doc => {
+        const d = doc.data();
+        productsData.push({
+          id: doc.id,
+          name: d.name || "",
+          category: d.category || "app",
+          badge: d.badge || "",
+          thumb: d.thumb || "",
+          desc: d.desc || "",
+          productInfo: d.productInfo || "",
+          plans: Array.isArray(d.plans) ? d.plans : []
+        });
+      });
+
+      renderProductsEditor();
+      setNote("พร้อมแก้ไขข้อมูลสินค้าและข้อมูลสินค้าสำหรับคัดลอกค่ะ");
+    }
+
+    function renderProductsEditor() {
+      const box = document.getElementById("productsEditor");
+      if (!productsData.length) {
+        box.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted); text-align:center; padding:10px;">ยังไม่มีสินค้า กด "+ เพิ่มสินค้า" ด้านบนได้เลยค่ะ</div>`;
         return;
       }
-      snap.forEach(doc => {
-        const d = doc.data();
-        const div = document.createElement("div");
-        div.className = "agent-item-card";
-        div.innerHTML = `
-          <div>
-            <strong style="color:var(--agent-tone); font-size:13px;">${escapeText(d.username)}</strong>
-            <div style="font-size:11px; color:var(--text-muted);">ยอดเงินคงเหลือ: ฿${parseFloat(d.balance || 0).toFixed(2)}</div>
+
+      box.innerHTML = productsData.map((p, pIdx) => {
+        const plansHtml = (p.plans || []).map((pl, plIdx) => `
+          <div class="plan-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:12px;">แพ็กเกจที่ ${plIdx + 1}</strong>
+              <button type="button" class="btn-del" onclick="removePlan(${pIdx}, ${plIdx})">ลบ</button>
+            </div>
+            <div class="grid-2">
+              <input type="text" class="input-box" placeholder="ชื่อแพ็กเกจ เช่น 30 วัน" value="${escapeHtml(pl.label || "")}" oninput="productsData[${pIdx}].plans[${plIdx}].label = this.value">
+              <input type="number" class="input-box" placeholder="ราคา (บาท)" value="${escapeHtml(pl.price || 0)}" oninput="productsData[${pIdx}].plans[${plIdx}].price = Number(this.value || 0)">
+            </div>
+            <label class="field-label">ข้อมูลสินค้าเฉพาะแพ็กเกจ (ใช้ปุ่มคัดลอกข้อมูลสินค้า)</label>
+            <textarea class="textarea-box" style="min-height:60px;" placeholder="เช่น อีเมล/รหัส/ลิงก์/รายละเอียดที่ต้องการให้ลูกค้าคัดลอก" oninput="productsData[${pIdx}].plans[${plIdx}].productInfo = this.value">${escapeHtml(pl.productInfo || "")}</textarea>
           </div>
-          <button type="button" style="background:#fce7f3; border:none; color:var(--accent-deep); border-radius:8px; padding:4px 8px; font-size:11px; cursor:pointer; font-weight:700;" onclick="revokeAgentRole('${escapeAttr(doc.id)}')">ปลดยศ</button>
+        `).join("");
+
+        return `
+          <div class="sub-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:13.5px; color:var(--accent-deep);">สินค้าที่ ${pIdx + 1}</strong>
+              <button type="button" class="btn-del" onclick="removeProduct(${pIdx})">ลบสินค้า</button>
+            </div>
+            <div class="grid-2">
+              <input type="text" class="input-box" placeholder="ชื่อสินค้า" value="${escapeHtml(p.name)}" oninput="productsData[${pIdx}].name = this.value">
+              <input type="text" class="input-box" placeholder="หมวดหมู่ เช่น app" value="${escapeHtml(p.category)}" oninput="productsData[${pIdx}].category = this.value">
+            </div>
+            <div class="grid-2">
+              <input type="text" class="input-box" placeholder="ป้ายกำกับ (ไม่บังคับ)" value="${escapeHtml(p.badge)}" oninput="productsData[${pIdx}].badge = this.value">
+              <input type="text" class="input-box" placeholder="ลิงก์รูปปกสินค้า" value="${escapeHtml(p.thumb)}" oninput="productsData[${pIdx}].thumb = this.value">
+            </div>
+            <label class="field-label">รายละเอียดสินค้า</label>
+            <textarea class="textarea-box" style="min-height:56px;" oninput="productsData[${pIdx}].desc = this.value">${escapeHtml(p.desc)}</textarea>
+
+            <label class="field-label" style="color:var(--accent-deep); font-weight:700;">ข้อมูลสินค้า (ปุ่มคัดลอกข้อมูลสินค้าในหน้าเว็บ)</label>
+            <textarea class="textarea-box" placeholder="ใส่เฉพาะข้อมูลสินค้าที่ต้องการให้กดคัดลอก" oninput="productsData[${pIdx}].productInfo = this.value">${escapeHtml(p.productInfo)}</textarea>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+              <span style="font-size:12px; font-weight:700;">แพ็กเกจ</span>
+              <button type="button" class="btn-small" onclick="addPlan(${pIdx})">+ เพิ่มแพ็กเกจ</button>
+            </div>
+            ${plansHtml}
+          </div>
         `;
-        box.appendChild(div);
+      }).join("");
+    }
+
+    function addProduct() {
+      productsData.push({
+        id: "prod_" + Date.now(),
+        name: "",
+        category: "app",
+        badge: "",
+        thumb: "",
+        desc: "",
+        productInfo: "",
+        plans: [{ label: "1 เดือน", price: 0, productInfo: "" }]
       });
-    });
-  }
+      renderProductsEditor();
+    }
 
-  async function revokeAgentRole(docId) {
-    await db.collection(DB_USERS).doc(docId).update({ role: "user" });
-  }
+    function removeProduct(pIdx) {
+      productsData.splice(pIdx, 1);
+      renderProductsEditor();
+    }
 
-  async function updateAdminCredentials() {
-    const newU = document.getElementById("newAdminUser").value.trim();
-    const newE = document.getElementById("newAdminEmail").value.trim().toLowerCase();
-    const newP = document.getElementById("newAdminPass").value.trim();
-    if (!newU) return alert("กรอก Username แอดมิน");
+    function addPlan(pIdx) {
+      productsData[pIdx].plans.push({ label: "", price: 0, productInfo: "" });
+      renderProductsEditor();
+    }
 
-    adminUser = newU;
-    if (newE) adminEmail = newE;
-    if (newP) adminPass = newP;
+    function removePlan(pIdx, plIdx) {
+      productsData[pIdx].plans.splice(plIdx, 1);
+      renderProductsEditor();
+    }
 
-    await ensureAdminUserExists();
-    document.getElementById("newAdminEmail").value = "";
-    document.getElementById("newAdminPass").value = "";
-    alert("อัปเดตข้อมูลแอดมินเรียบร้อยแล้ว");
-  }
+    async function saveAll() {
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      btn.textContent = "กำลังบันทึก...";
 
-  function logout() {
-    location.reload();
-  }
+      try {
+        await db.collection(DB_SITE).doc("main").set({
+          shopName: document.getElementById("shopNameInput").value.trim() || "nongwastore",
+          bio: document.getElementById("shopBioInput").value,
+          lineOa: document.getElementById("lineOaInput").value.trim(),
+          musicUrl: document.getElementById("musicUrlInput").value.trim(),
+          bannerImg: document.getElementById("bannerImgInput").value.trim(),
+          profileImg: document.getElementById("profileImgInput").value.trim()
+        }, { merge: true });
 
-  function escapeText(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-  }
+        const existing = await db.collection(DB_APPS).get();
+        const batch = db.batch();
+        existing.forEach(doc => batch.delete(doc.ref));
 
-  function escapeAttr(str) {
-    return escapeText(str).replace(/"/g, "&quot;");
-  }
-</script>
+        productsData.forEach((p, idx) => {
+          const docId = p.id || ("prod_" + idx);
+          const ref = db.collection(DB_APPS).doc(docId);
+          batch.set(ref, {
+            name: (p.name || "").trim(),
+            category: (p.category || "app").trim(),
+            badge: (p.badge || "").trim(),
+            thumb: (p.thumb || "").trim(),
+            desc: (p.desc || "").trim(),
+            productInfo: (p.productInfo || "").trim(),
+            plans: (p.plans || []).map(pl => ({
+              label: (pl.label || "").trim(),
+              price: Number(pl.price || 0),
+              productInfo: (pl.productInfo || "").trim()
+            }))
+          });
+        });
+
+        await batch.commit();
+        setNote("บันทึกข้อมูลสำเร็จแล้วค่ะ");
+        alert("บันทึกข้อมูลสำเร็จแล้วค่ะ! ♡");
+      } catch (err) {
+        console.error(err);
+        setNote("บันทึกไม่สำเร็จ: " + (err.message || ""));
+        alert("บันทึกไม่สำเร็จค่ะ");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "บันทึกข้อมูลทั้งหมด ♡";
+      }
+    }
+  </script>
 </body>
 </html>
