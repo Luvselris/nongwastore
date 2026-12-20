@@ -193,8 +193,8 @@
     .order-header-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
     .order-time-tag { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; display: block; }
     .order-code-box { background: #fffafc; border: 1.5px dashed var(--c-border); border-radius: 16px; padding: 14px; font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; user-select: text; }
-    .order-action-row { display: flex; gap: 8px; margin-top: 8px; }
-    .order-copy-code-btn { flex: 1; background: #ffffff; border: 1.5px solid var(--c-border); border-radius: 14px; padding: 8px; font-size: 12px; font-weight: 700; color: var(--c-main) !important; -webkit-text-fill-color: var(--c-main) !important; cursor: pointer; }
+    .order-action-row { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .order-copy-code-btn { width: 100%; background: #ffffff; border: 1.5px solid var(--c-border); border-radius: 14px; padding: 9px 12px; font-size: 12.5px; font-weight: 700; color: var(--c-main) !important; -webkit-text-fill-color: var(--c-main) !important; cursor: pointer; }
 
     .btn-main { width: 100%; background: linear-gradient(135deg, var(--c-border), var(--c-main)); color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; border: none; padding: 13px; border-radius: 20px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; }
     .input-field { width: 100%; border: 1.5px solid var(--c-border); border-radius: 14px; padding: 12px 14px; font-size: 13px; outline: none; margin-bottom: 10px; background: #ffffff; }
@@ -205,7 +205,6 @@
 
   <div class="live-toast-stack" id="liveToastStack"></div>
 
-  <!-- เพลงทำงานเบื้องหลัง (ไม่มีปุ่มโน้ตเพลงด้านบนขวา) -->
   <audio id="bgMusic" loop preload="auto" crossorigin="anonymous" src="https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%A7%20%E0%B9%80%E0%B8%AB%E0%B8%A5%E0%B8%B7%E0%B8%AD%E0%B8%87%20%E0%B9%81%E0%B8%94%E0%B8%87%20(Get%20high)%20-%20PUN%2C%20THE%20TOYS%20(HQ%20Audio).mp3"></audio>
 
   <div class="floating-layer" id="floatContainer"></div>
@@ -245,7 +244,7 @@
 
     <div class="tab-view active" id="tab-profile">
       <div class="glass-card">
-        <div class="banner-wrap"><img id="bannerImg" src="" alt="Banner"></div>
+        <div class="banner-wrap"><img id="bannerImg" src="https://files.catbox.moe/b0y22y.gif" alt="Banner"></div>
         <div class="profile-wrap"><img id="profileImg" src="" alt="Profile"></div>
         <h1 class="shop-name-title" id="shopNameText">nongwastore</h1>
         <div class="shop-bio-box" id="shopBioText">welcome to nongwastore ♡</div>
@@ -365,6 +364,7 @@ name : ปรียาภัทร</div>
 
     const DB_SITE = "nongwa_site", DB_APPS = "nongwa_apps", DB_ORDERS = "nongwa_orders", DB_USERS = "nongwa_users", DB_SLIPS = "nongwa_slips", DB_VOUCHERS = "nongwa_vouchers";
     const SLIP_API_KEY = "71b766f5-9f78-480c-b626-a64551f043e1";
+    const DEFAULT_BANNER_URL = "https://files.catbox.moe/b0y22y.gif";
     const PUN_SONG_URL = "https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%A7%20%E0%B9%80%E0%B8%AB%E0%B8%A5%E0%B8%B7%E0%B8%AD%E0%B8%87%20%E0%B9%81%E0%B8%94%E0%B8%87%20(Get%20high)%20-%20PUN%2C%20THE%20TOYS%20(HQ%20Audio).mp3";
 
     let SHOP_WALLET_PHONE = "0839106388", currentBankAccount = "1921119751", currentBankName = "kasikorn";
@@ -482,7 +482,7 @@ name : ปรียาภัทร</div>
       const d = doc.data();
       if (d.shopName) { document.getElementById("shopNameText").textContent = d.shopName; document.getElementById("pageTitle").textContent = d.shopName; }
       if (d.shopBio) document.getElementById("shopBioText").textContent = d.shopBio;
-      if (d.bannerImg) document.getElementById("bannerImg").src = d.bannerImg;
+      document.getElementById("bannerImg").src = (d.bannerImg || DEFAULT_BANNER_URL).trim();
       if (d.profileImg) document.getElementById("profileImg").src = d.profileImg;
       if (d.lineOaUrl) document.getElementById("lineOaLink").href = d.lineOaUrl;
       const targetMusic = (d.musicUrl || PUN_SONG_URL).trim();
@@ -558,13 +558,42 @@ name : ปรียาภัทร</div>
           const curBal = Number(userDoc.balance || 0);
           if (curBal < price) throw new Error("ยอดเงินไม่เพียงพอค่ะ");
           const deliveredCode = plan.stock.shift();
+          let deliveredItemData = "";
+          if (Array.isArray(plan.sets) && plan.sets.length) {
+            const setObj = plan.sets.shift();
+            deliveredItemData = String(setObj?.itemData || "").trim();
+          }
+          if (!deliveredItemData) {
+            const lines = String(deliveredCode || "").split("\n").map(s => s.trim()).filter(Boolean);
+            deliveredItemData = lines[lines.length - 1] || String(deliveredCode || "").trim();
+          }
           tx.update(appRef, { plans });
           tx.update(userRef, { balance: curBal - price });
-          tx.set(db.collection(DB_ORDERS).doc(), { username: currentUser.username, appName: appDoc.name, planName: plan.name, price, code: deliveredCode, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+          tx.set(db.collection(DB_ORDERS).doc(), {
+            username: currentUser.username,
+            appName: appDoc.name,
+            planName: plan.name,
+            price,
+            code: deliveredCode,
+            itemData: deliveredItemData,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
         });
         closeAppModal(); switchNavTab("history");
       } catch (err) { alert(err.message); }
       finally { btn.disabled = false; btn.textContent = "ยืนยันการสั่งซื้อ ♡"; }
+    }
+
+    function resolveItemOnly(order) {
+      if (order.itemData && String(order.itemData).trim()) return String(order.itemData).trim();
+      const matchedApp = appsDataList.find(a => a.name === order.appName);
+      const matchedPlan = matchedApp?.plans?.find(p => p.name === order.planName);
+      if (Array.isArray(matchedPlan?.sets) && matchedPlan.sets.length) {
+        const hit = matchedPlan.sets.find(s => order.code && String(order.code).includes(String(s.itemData || "").trim()));
+        if (hit?.itemData) return String(hit.itemData).trim();
+      }
+      const lines = String(order.code || "").split("\n").map(s => s.trim()).filter(Boolean);
+      return lines[lines.length - 1] || String(order.code || "").trim();
     }
 
     function loadOrderHistory(username) {
@@ -579,7 +608,10 @@ name : ปรียาภัทร</div>
             <div class="order-header-row"><span style="color:var(--c-main);">${escapeHTML(o.appName)} - ${escapeHTML(o.planName)}</span><span>฿${Number(o.price||0).toFixed(2)}</span></div>
             <span class="order-time-tag">${o.createdAt ? new Date(o.createdAt.seconds*1000).toLocaleString("th-TH") : "เพิ่งสั่งซื้อ"}</span>
             <div class="order-code-box">${escapeHTML(o.code)}</div>
-            <div class="order-action-row"><button type="button" class="order-copy-code-btn" onclick="copyText(cachedOrdersList[${idx}].code, 'คัดลอกแล้วค่ะ ♡')">คัดลอกรหัส ♡</button></div>
+            <div class="order-action-row">
+              <button type="button" class="order-copy-code-btn" onclick="copyText(cachedOrdersList[${idx}].code, 'คัดลอกรหัสแล้วค่ะ ♡')">คัดลอกรหัส ♡</button>
+              <button type="button" class="order-copy-code-btn" onclick="copyText(resolveItemOnly(cachedOrdersList[${idx}]), 'คัดลอกเฉพาะสินค้าแล้วค่ะ ♡')">คัดลอกเฉพาะสินค้า ♡</button>
+            </div>
           </div>
         `).join("");
       });
