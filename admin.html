@@ -53,6 +53,38 @@
       box-shadow: 0 10px 24px rgba(184, 93, 120, 0.12);
     }
 
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid var(--border-blush);
+      border-radius: 22px;
+      padding: 6px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(184, 93, 120, 0.1);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 16px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-main), var(--accent-deep));
+      color: #ffffff;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
     .card-title {
       font-size: 15.5px;
       font-weight: 700;
@@ -211,91 +243,103 @@
         <button type="button" class="btn-small" onclick="handleLogout()">ออกระบบ</button>
       </div>
 
-      <!-- 1. ข้อมูลร้าน & เพลง -->
-      <div class="card">
-        <div class="card-title"><span>1. ข้อมูลร้าน &amp; เพลง</span></div>
-        <label class="field-label">ชื่อร้าน</label>
-        <input type="text" id="shopNameInput" class="input-box">
-        <label class="field-label">ไบโอร้าน</label>
-        <textarea id="shopBioInput" class="textarea-box"></textarea>
-        <label class="field-label">ลิงก์ Line OA</label>
-        <input type="url" id="lineOaInput" class="input-box">
-        <label class="field-label">ลิงก์เพลง (.mp3)</label>
-        <input type="url" id="musicUrlInput" class="input-box">
+      <div class="tab-bar">
+        <button type="button" class="tab-btn active" id="tabBtn-shop" onclick="switchAdminTab('shop')">ร้าน &amp; เพลง</button>
+        <button type="button" class="tab-btn" id="tabBtn-topup" onclick="switchAdminTab('topup')">เติมเงิน</button>
+        <button type="button" class="tab-btn" id="tabBtn-users" onclick="switchAdminTab('users')">สมาชิก &amp; ยศ</button>
+        <button type="button" class="tab-btn" id="tabBtn-products" onclick="switchAdminTab('products')">สินค้า</button>
+      </div>
 
-        <div class="upload-box">
-          <div class="upload-top">
-            <img id="prev_bannerImg" class="thumb-prev" src="" alt="Banner">
-            <div style="flex:1;">
-              <label class="field-label">แบนเนอร์ (เลือกรูปจากในเครื่อง)</label>
-              <input type="file" accept="image/*" onchange="onPickSiteImage(event, 'bannerImg')">
+      <!-- แท็บ 1: ร้าน & เพลง -->
+      <div class="tab-panel active" id="tabPanel-shop">
+        <div class="card">
+          <div class="card-title"><span>ข้อมูลร้าน &amp; เพลง</span></div>
+          <label class="field-label">ชื่อร้าน</label>
+          <input type="text" id="shopNameInput" class="input-box">
+          <label class="field-label">ไบโอร้าน</label>
+          <textarea id="shopBioInput" class="textarea-box"></textarea>
+          <label class="field-label">ลิงก์ Line OA</label>
+          <input type="url" id="lineOaInput" class="input-box">
+          <label class="field-label">ลิงก์เพลง (.mp3)</label>
+          <input type="url" id="musicUrlInput" class="input-box">
+
+          <div class="upload-box">
+            <div class="upload-top">
+              <img id="prev_bannerImg" class="thumb-prev" src="" alt="Banner">
+              <div style="flex:1;">
+                <label class="field-label">แบนเนอร์ (เลือกรูปจากในเครื่อง)</label>
+                <input type="file" accept="image/*" onchange="onPickSiteImage(event, 'bannerImg')">
+              </div>
+            </div>
+            <input type="text" id="bannerImgInput" class="input-box" style="margin-bottom:0;" placeholder="หรือวางลิงก์รูปแบนเนอร์" oninput="onSiteUrlInput('bannerImg', this.value)">
+          </div>
+
+          <div class="upload-box" style="margin-bottom:0;">
+            <div class="upload-top">
+              <img id="prev_profileImg" class="thumb-prev" src="" alt="Profile">
+              <div style="flex:1;">
+                <label class="field-label">รูปโปรไฟล์ (เลือกรูปจากในเครื่อง)</label>
+                <input type="file" accept="image/*" onchange="onPickSiteImage(event, 'profileImg')">
+              </div>
+            </div>
+            <input type="text" id="profileImgInput" class="input-box" style="margin-bottom:0;" placeholder="หรือวางลิงก์รูปโปรไฟล์" oninput="onSiteUrlInput('profileImg', this.value)">
+          </div>
+        </div>
+      </div>
+
+      <!-- แท็บ 2: เติมเงิน & บัญชี (แยกออกมาเป็นแท็บเฉพาะ) -->
+      <div class="tab-panel" id="tabPanel-topup">
+        <div class="card">
+          <div class="card-title"><span>เติมเงินด่วนให้ลูกค้า</span></div>
+          <div class="sub-card" style="margin-bottom:0;">
+            <label class="field-label">ชื่อผู้ใช้ (Username)</label>
+            <input type="text" id="quickUsername" class="input-box" placeholder="กรอก Username ลูกค้า">
+            <label class="field-label">จำนวนเงินที่เติม (+บาท)</label>
+            <input type="number" id="quickTopupAmount" class="input-box" placeholder="เช่น 50">
+            <button type="button" class="btn-main" onclick="quickTopupOnly()">ยืนยันเติมเงินทันที ♡</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>แก้ไขเลขบัญชี &amp; การชำระเงิน</span></div>
+          <label class="field-label">ชื่อบัญชีที่แสดง</label>
+          <input type="text" id="accountNameInput" class="input-box" placeholder="name : ปรียาภัทร">
+          <div class="grid-2">
+            <div>
+              <label class="field-label">ชื่อธนาคารที่แสดง</label>
+              <input type="text" id="bankLabelInput" class="input-box" placeholder="kasikorn : 192-111-9751">
+            </div>
+            <div>
+              <label class="field-label">เลขบัญชีสำหรับคัดลอก</label>
+              <input type="text" id="bankNumberInput" class="input-box" placeholder="1921119751">
             </div>
           </div>
-          <input type="text" id="bannerImgInput" class="input-box" style="margin-bottom:0;" placeholder="หรือวางลิงก์รูปแบนเนอร์" oninput="onSiteUrlInput('bannerImg', this.value)">
-        </div>
-
-        <div class="upload-box" style="margin-bottom:0;">
-          <div class="upload-top">
-            <img id="prev_profileImg" class="thumb-prev" src="" alt="Profile">
-            <div style="flex:1;">
-              <label class="field-label">รูปโปรไฟล์ (เลือกรูปจากในเครื่อง)</label>
-              <input type="file" accept="image/*" onchange="onPickSiteImage(event, 'profileImg')">
-            </div>
-          </div>
-          <input type="text" id="profileImgInput" class="input-box" style="margin-bottom:0;" placeholder="หรือวางลิงก์รูปโปรไฟล์" oninput="onSiteUrlInput('profileImg', this.value)">
+          <label class="field-label">เบอร์รับซอง TrueMoney (Wallet)</label>
+          <input type="text" id="walletPhoneInput" class="input-box" placeholder="0839106388">
+          <button type="button" class="btn-main" onclick="savePaymentOnly()">บันทึกเลขบัญชี ♡</button>
         </div>
       </div>
 
-      <!-- 2. แก้ไขเลขบัญชี & การชำระเงิน -->
-      <div class="card">
-        <div class="card-title"><span>2. แก้ไขเลขบัญชี &amp; การชำระเงิน</span></div>
-        <label class="field-label">ชื่อบัญชีที่แสดง</label>
-        <input type="text" id="accountNameInput" class="input-box" placeholder="name : ปรียาภัทร">
-        <div class="grid-2">
-          <div>
-            <label class="field-label">ชื่อธนาคารที่แสดง</label>
-            <input type="text" id="bankLabelInput" class="input-box" placeholder="kasikorn : 192-111-9751">
+      <!-- แท็บ 3: สมาชิก & ยศ -->
+      <div class="tab-panel" id="tabPanel-users">
+        <div class="card">
+          <div class="card-title">
+            <span>สมาชิก &amp; ปรับยศ</span>
+            <button type="button" class="btn-small" onclick="loadUsersList()">รีเฟรช</button>
           </div>
-          <div>
-            <label class="field-label">เลขบัญชีสำหรับคัดลอก</label>
-            <input type="text" id="bankNumberInput" class="input-box" placeholder="1921119751">
-          </div>
+          <div id="usersListEditor"></div>
         </div>
-        <label class="field-label">เบอร์รับซอง TrueMoney (Wallet)</label>
-        <input type="text" id="walletPhoneInput" class="input-box" placeholder="0839106388" style="margin-bottom:0;">
       </div>
 
-      <!-- 3. จัดการสมาชิก / เพิ่มยศ / เติมเงินให้อัตโนมัติ -->
-      <div class="card">
-        <div class="card-title">
-          <span>3. สมาชิก / เพิ่มยศ / เติมเงินอัตโนมัติ</span>
-          <button type="button" class="btn-small" onclick="loadUsersList()">รีเฟรช</button>
-        </div>
-        <div class="sub-card">
-          <div style="font-size:12.5px; font-weight:700; color:var(--accent-deep); margin-bottom:6px;">เติมเงินด่วน / ปรับยศตาม Username</div>
-          <div class="grid-2">
-            <input type="text" id="quickUsername" class="input-box" placeholder="ชื่อผู้ใช้ (Username)">
-            <select id="quickRole" class="select-box">
-              <option value="user">user (สมาชิกทั่วไป)</option>
-              <option value="agent">agent (ตัวแทน)</option>
-              <option value="admin">admin (แอดมิน)</option>
-            </select>
+      <!-- แท็บ 4: สินค้า & สต็อก -->
+      <div class="tab-panel" id="tabPanel-products">
+        <div class="card">
+          <div class="card-title">
+            <span>สินค้า (สต็อก + ฟอร์มเต็ม + ข้อมูลสินค้า)</span>
+            <button type="button" class="btn-small" onclick="addProduct()">+ เพิ่มสินค้า</button>
           </div>
-          <div class="grid-2">
-            <input type="number" id="quickTopupAmount" class="input-box" placeholder="จำนวนเงินที่เติม (+บาท)" style="margin-bottom:0;">
-            <button type="button" class="btn-main" style="padding:9px;" onclick="quickUpdateUser()">อัปเดตยศ &amp; เติมเงิน</button>
-          </div>
+          <div id="productsEditor"></div>
         </div>
-        <div id="usersListEditor"></div>
-      </div>
-
-      <!-- 4. สินค้า (สต็อก + ฟอร์มเต็ม + ข้อมูลสินค้า) -->
-      <div class="card">
-        <div class="card-title">
-          <span>4. สินค้า (สต็อก + ฟอร์มเต็ม + ข้อมูลสินค้า)</span>
-          <button type="button" class="btn-small" onclick="addProduct()">+ เพิ่มสินค้า</button>
-        </div>
-        <div id="productsEditor"></div>
       </div>
 
       <button type="button" class="btn-main" id="saveBtn" onclick="saveAll()">บันทึกข้อมูลร้าน &amp; สินค้าทั้งหมด ♡</button>
@@ -327,6 +371,13 @@
 
     let productsData = [];
     let usersData = [];
+
+    function switchAdminTab(tab) {
+      ["shop", "topup", "users", "products"].forEach(t => {
+        document.getElementById("tabBtn-" + t).classList.toggle("active", t === tab);
+        document.getElementById("tabPanel-" + t).classList.toggle("active", t === tab);
+      });
+    }
 
     function escapeHtml(s) {
       return String(s || "")
@@ -438,7 +489,7 @@
       const imgData = await fitImageSafe(file, 640, 135000);
       document.getElementById(key + "Input").value = imgData;
       document.getElementById("prev_" + key).src = imgData;
-      setNote("เลือกรูปแล้ว กด 'บันทึกข้อมูลร้าน & สินค้าทั้งหมด ♡'");
+      setNote("เลือกรูปแล้ว กดบันทึกค่ะ");
       e.target.value = "";
     }
 
@@ -498,7 +549,38 @@
       });
 
       renderProductsEditor();
-      setNote("พร้อมแก้ไขเลขบัญชี สมาชิก/ยศ/เติมเงิน และสินค้าค่ะ");
+      setNote("พร้อมใช้งานแบบแยกแท็บแล้วค่ะ");
+    }
+
+    async function quickTopupOnly() {
+      const username = document.getElementById("quickUsername").value.trim();
+      const addAmount = Number(document.getElementById("quickTopupAmount").value || 0);
+      if (!username || !addAmount) return alert("กรอก Username และจำนวนเงินให้ครบค่ะ");
+      try {
+        const ref = db.collection(DB_USERS).doc(username);
+        const snap = await ref.get();
+        if (!snap.exists) return alert("ไม่พบ Username นี้ค่ะ");
+        await ref.update({ balance: firebase.firestore.FieldValue.increment(addAmount) });
+        document.getElementById("quickTopupAmount").value = "";
+        alert(`เติมเงิน +${addAmount}฿ ให้คุณ ${username} สำเร็จแล้วค่ะ ♡`);
+        await loadUsersList();
+      } catch (err) {
+        alert("เติมเงินไม่สำเร็จ: " + (err.message || ""));
+      }
+    }
+
+    async function savePaymentOnly() {
+      try {
+        await db.collection(DB_SITE).doc("main").set({
+          accountName: document.getElementById("accountNameInput").value.trim(),
+          bankLabel: document.getElementById("bankLabelInput").value.trim(),
+          bankNumber: document.getElementById("bankNumberInput").value.trim(),
+          walletPhone: document.getElementById("walletPhoneInput").value.trim()
+        }, { merge: true });
+        alert("บันทึกเลขบัญชีเรียบร้อยแล้วค่ะ ♡");
+      } catch (err) {
+        alert("บันทึกไม่สำเร็จ: " + (err.message || ""));
+      }
     }
 
     async function loadUsersList() {
@@ -539,38 +621,12 @@
       `).join("");
     }
 
-    async function quickUpdateUser() {
-      const username = document.getElementById("quickUsername").value.trim();
-      const role = document.getElementById("quickRole").value;
-      const addAmount = Number(document.getElementById("quickTopupAmount").value || 0);
-      if (!username) return alert("กรุณากรอกชื่อผู้ใช้ค่ะ");
-
-      try {
-        const ref = db.collection(DB_USERS).doc(username);
-        const snap = await ref.get();
-        if (!snap.exists) return alert("ไม่พบชื่อผู้ใช้นี้ในระบบค่ะ");
-
-        const payload = { role };
-        if (addAmount !== 0) {
-          payload.balance = firebase.firestore.FieldValue.increment(addAmount);
-        }
-        await ref.update(payload);
-        alert(`อัปเดตคุณ ${username} สำเร็จ (ยศ: ${role}${addAmount ? `, เติม ${addAmount}฿` : ""})`);
-        document.getElementById("quickTopupAmount").value = "";
-        await loadUsersList();
-      } catch (err) {
-        alert("เกิดข้อผิดพลาด: " + (err.message || ""));
-      }
-    }
-
     async function updateSingleUser(docId, idx) {
       const role = document.getElementById(`userRole_${idx}`).value;
       const addAmount = Number(document.getElementById(`userAddBal_${idx}`).value || 0);
       try {
         const payload = { role };
-        if (addAmount !== 0) {
-          payload.balance = firebase.firestore.FieldValue.increment(addAmount);
-        }
+        if (addAmount !== 0) payload.balance = firebase.firestore.FieldValue.increment(addAmount);
         await db.collection(DB_USERS).doc(docId).update(payload);
         alert("อัปเดตยศและยอดเงินสำเร็จแล้วค่ะ ♡");
         await loadUsersList();
@@ -598,9 +654,9 @@
                 <button type="button" class="btn-del" onclick="removePlanEntry(${pIdx}, ${plIdx}, ${eIdx})">ลบชุด</button>
               </div>
               <label class="field-label">ฟอร์มเต็ม</label>
-              <textarea class="textarea-box" style="min-height:64px;" placeholder="ใส่ฟอร์มเต็มสำหรับชุดนี้" oninput="productsData[${pIdx}].plans[${plIdx}].entries[${eIdx}].fullForm = this.value">${escapeHtml(en.fullForm)}</textarea>
+              <textarea class="textarea-box" style="min-height:64px;" oninput="productsData[${pIdx}].plans[${plIdx}].entries[${eIdx}].fullForm = this.value">${escapeHtml(en.fullForm)}</textarea>
               <label class="field-label">ข้อมูลสินค้า</label>
-              <textarea class="textarea-box" style="min-height:56px; margin-bottom:0;" placeholder="ใส่เฉพาะข้อมูลสินค้าสำหรับคัดลอก" oninput="productsData[${pIdx}].plans[${plIdx}].entries[${eIdx}].productInfo = this.value">${escapeHtml(en.productInfo)}</textarea>
+              <textarea class="textarea-box" style="min-height:56px; margin-bottom:0;" oninput="productsData[${pIdx}].plans[${plIdx}].entries[${eIdx}].productInfo = this.value">${escapeHtml(en.productInfo)}</textarea>
             </div>
           `).join("");
 
@@ -615,7 +671,7 @@
                 <input type="number" min="0" class="input-box" placeholder="ราคา (บาท)" value="${escapeHtml(pl.price || 0)}" oninput="productsData[${pIdx}].plans[${plIdx}].price = Number(this.value || 0)">
               </div>
               <label class="field-label">สต็อกของแพ็กเกจนี้</label>
-              <input type="number" min="0" class="input-box" placeholder="จำนวนสต็อก" value="${escapeHtml(pl.stock ?? 0)}" oninput="productsData[${pIdx}].plans[${plIdx}].stock = Number(this.value || 0)">
+              <input type="number" min="0" class="input-box" value="${escapeHtml(pl.stock ?? 0)}" oninput="productsData[${pIdx}].plans[${plIdx}].stock = Number(this.value || 0)">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
                 <span style="font-size:11.5px; font-weight:700; color:var(--text-muted);">ชุดฟอร์มเต็ม &amp; ข้อมูลสินค้า (${entries.length})</span>
                 <button type="button" class="btn-small" style="font-size:11px; padding:3px 9px;" onclick="addPlanEntry(${pIdx}, ${plIdx})">+ เพิ่มชุด</button>
@@ -662,10 +718,10 @@
             <textarea class="textarea-box" style="min-height:56px;" oninput="productsData[${pIdx}].desc = this.value">${escapeHtml(p.desc)}</textarea>
 
             <label class="field-label" style="color:var(--accent-deep); font-weight:700;">ฟอร์มเต็ม (ค่าเริ่มต้นของสินค้า)</label>
-            <textarea class="textarea-box" placeholder="ใส่ฟอร์มเต็มของสินค้านี้" oninput="productsData[${pIdx}].fullForm = this.value">${escapeHtml(p.fullForm)}</textarea>
+            <textarea class="textarea-box" oninput="productsData[${pIdx}].fullForm = this.value">${escapeHtml(p.fullForm)}</textarea>
 
             <label class="field-label" style="color:var(--accent-deep); font-weight:700;">ข้อมูลสินค้า (ค่าเริ่มต้นของสินค้า)</label>
-            <textarea class="textarea-box" placeholder="ใส่เฉพาะข้อมูลสินค้าสำหรับกดคัดลอก" oninput="productsData[${pIdx}].productInfo = this.value">${escapeHtml(p.productInfo)}</textarea>
+            <textarea class="textarea-box" oninput="productsData[${pIdx}].productInfo = this.value">${escapeHtml(p.productInfo)}</textarea>
 
             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
               <span style="font-size:12px; font-weight:700;">แพ็กเกจ</span>
@@ -683,7 +739,7 @@
       setNote("กำลังเตรียมรูปสินค้าจากในเครื่อง...");
       productsData[pIdx].thumb = await fitImageSafe(file, 640, 135000);
       renderProductsEditor();
-      setNote("เลือกรูปสินค้าแล้ว กด 'บันทึกข้อมูลร้าน & สินค้าทั้งหมด ♡'");
+      setNote("เลือกรูปสินค้าแล้ว กดบันทึกค่ะ");
       e.target.value = "";
     }
 
@@ -695,43 +751,23 @@
     function addProduct() {
       productsData.push({
         id: "prod_" + Date.now(),
-        name: "",
-        category: "app",
-        badge: "",
-        thumb: "",
-        desc: "",
-        stock: 0,
-        fullForm: "",
-        productInfo: "",
+        name: "", category: "app", badge: "", thumb: "", desc: "", stock: 0, fullForm: "", productInfo: "",
         plans: [{ label: "1 เดือน", price: 0, stock: 0, entries: [{ fullForm: "", productInfo: "" }] }]
       });
       renderProductsEditor();
     }
 
-    function removeProduct(pIdx) {
-      productsData.splice(pIdx, 1);
-      renderProductsEditor();
-    }
+    function removeProduct(pIdx) { productsData.splice(pIdx, 1); renderProductsEditor(); }
 
     function addPlan(pIdx) {
-      productsData[pIdx].plans.push({
-        label: "",
-        price: 0,
-        stock: 0,
-        entries: [{ fullForm: "", productInfo: "" }]
-      });
+      productsData[pIdx].plans.push({ label: "", price: 0, stock: 0, entries: [{ fullForm: "", productInfo: "" }] });
       renderProductsEditor();
     }
 
-    function removePlan(pIdx, plIdx) {
-      productsData[pIdx].plans.splice(plIdx, 1);
-      renderProductsEditor();
-    }
+    function removePlan(pIdx, plIdx) { productsData[pIdx].plans.splice(plIdx, 1); renderProductsEditor(); }
 
     function addPlanEntry(pIdx, plIdx) {
-      if (!Array.isArray(productsData[pIdx].plans[plIdx].entries)) {
-        productsData[pIdx].plans[plIdx].entries = [];
-      }
+      if (!Array.isArray(productsData[pIdx].plans[plIdx].entries)) productsData[pIdx].plans[plIdx].entries = [];
       productsData[pIdx].plans[plIdx].entries.push({ fullForm: "", productInfo: "" });
       renderProductsEditor();
     }
@@ -778,10 +814,7 @@
             productInfo: (p.productInfo || "").trim(),
             plans: (p.plans || []).map(pl => {
               const cleanEntries = (pl.entries || [])
-                .map(en => ({
-                  fullForm: String(en.fullForm || "").trim(),
-                  productInfo: String(en.productInfo || "").trim()
-                }))
+                .map(en => ({ fullForm: String(en.fullForm || "").trim(), productInfo: String(en.productInfo || "").trim() }))
                 .filter(en => en.fullForm || en.productInfo);
               return {
                 label: (pl.label || "").trim(),
