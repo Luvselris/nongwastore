@@ -72,7 +72,7 @@
       margin-bottom: 4px;
     }
 
-    .input-box, .textarea-box, .select-box {
+    .input-box, .textarea-box {
       width: 100%;
       padding: 10px 12px;
       border-radius: 14px;
@@ -88,6 +88,31 @@
       min-height: 76px;
       resize: vertical;
       line-height: 1.55;
+    }
+
+    .upload-box {
+      background: #ffffff;
+      border: 1.5px dashed var(--border-blush);
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .upload-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .thumb-prev {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border-blush);
+      background: var(--accent-soft);
+      flex-shrink: 0;
     }
 
     .sub-card {
@@ -180,15 +205,27 @@
         <input type="url" id="lineOaInput" class="input-box">
         <label class="field-label">ลิงก์เพลง (.mp3)</label>
         <input type="url" id="musicUrlInput" class="input-box">
-        <div class="grid-2">
-          <div>
-            <label class="field-label">รูปแบนเนอร์</label>
-            <input type="text" id="bannerImgInput" class="input-box">
+
+        <div class="upload-box">
+          <div class="upload-top">
+            <img id="prev_bannerImg" class="thumb-prev" src="" alt="Banner">
+            <div style="flex:1;">
+              <label class="field-label">แบนเนอร์ (เลือกรูปจากในเครื่อง)</label>
+              <input type="file" accept="image/*" onchange="onPickSiteImage(event, 'bannerImg')">
+            </div>
           </div>
-          <div>
-            <label class="field-label">รูปโปรไฟล์</label>
-            <input type="text" id="profileImgInput" class="input-box">
+          <input type="text" id="bannerImgInput" class="input-box" style="margin-bottom:0;" placeholder="หรือวางลิงก์รูปแบนเนอร์" oninput="onSiteUrlInput('bannerImg', this.value)">
+        </div>
+
+        <div class="upload-box" style="margin-bottom:0;">
+          <div class="upload-top">
+            <img id="prev_profileImg" class="thumb-prev" src="" alt="Profile">
+            <div style="flex:1;">
+              <label class="field-label">รูปโปรไฟล์ (เลือกรูปจากในเครื่อง)</label>
+              <input type="file" accept="image/*" onchange="onPickSiteImage(event, 'profileImg')">
+            </div>
           </div>
+          <input type="text" id="profileImgInput" class="input-box" style="margin-bottom:0;" placeholder="หรือวางลิงก์รูปโปรไฟล์" oninput="onSiteUrlInput('profileImg', this.value)">
         </div>
       </div>
 
@@ -208,6 +245,7 @@
   <script>
     const AUTH_EMAIL = "nongwarakjeno@gmail.com";
     const AUTH_PASS = "16112009";
+    const DEFAULT_THUMB = "https://files.catbox.moe/vps7f3.jpeg";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCkcPDpXEX4Hopb8d7qJu1UypTKXEC0rqw",
@@ -260,6 +298,76 @@
       location.reload();
     }
 
+    function readRawDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = ev => resolve(ev.target.result);
+        fr.onerror = () => reject(new Error("อ่านไฟล์ไม่สำเร็จ"));
+        fr.readAsDataURL(file);
+      });
+    }
+
+    async function fitImageSafe(file, maxSide = 640, maxBytes = 135000) {
+      const raw = await readRawDataUrl(file);
+      if (new Blob([raw]).size <= maxBytes) return raw;
+
+      const keepAlpha = file.type === "image/png" || file.type === "image/webp" || file.type === "image/gif";
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.naturalWidth || maxSide;
+          let h = img.naturalHeight || maxSide;
+          if (Math.max(w, h) > maxSide) {
+            if (w >= h) {
+              h = Math.max(1, Math.round((h * maxSide) / w));
+              w = maxSide;
+            } else {
+              w = Math.max(1, Math.round((w * maxSide) / h));
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          let out = raw;
+          let q = 0.78;
+          for (let i = 0; i < 12; i++) {
+            canvas.width = w;
+            canvas.height = h;
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            out = keepAlpha ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", q);
+            if (new Blob([out]).size <= maxBytes) break;
+            if (!keepAlpha && q > 0.35) {
+              q -= 0.1;
+            } else {
+              w = Math.max(200, Math.round(w * 0.76));
+              h = Math.max(200, Math.round(h * 0.76));
+              q = 0.68;
+            }
+          }
+          resolve(out);
+        };
+        img.onerror = () => resolve(raw);
+        img.src = raw;
+      });
+    }
+
+    async function onPickSiteImage(e, key) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      setNote("กำลังเตรียมรูปภาพจากในเครื่อง...");
+      const imgData = await fitImageSafe(file, 640, 135000);
+      document.getElementById(key + "Input").value = imgData;
+      document.getElementById("prev_" + key).src = imgData;
+      setNote("เลือกรูปแล้ว กด 'บันทึกข้อมูลทั้งหมด ♡'");
+      e.target.value = "";
+    }
+
+    function onSiteUrlInput(key, val) {
+      const clean = (val || "").trim();
+      if (clean) document.getElementById("prev_" + key).src = clean;
+    }
+
     async function openDashboard() {
       document.getElementById("loginCard").classList.add("hidden");
       document.getElementById("adminDashboard").classList.remove("hidden");
@@ -267,12 +375,17 @@
 
       const siteSnap = await db.collection(DB_SITE).doc("main").get();
       const site = siteSnap.exists ? siteSnap.data() : {};
+      const banner = site.bannerImg || "https://files.catbox.moe/b0y22y.gif";
+      const profile = site.profileImg || DEFAULT_THUMB;
+
       document.getElementById("shopNameInput").value = site.shopName || "nongwastore";
       document.getElementById("shopBioInput").value = site.bio || "welcome to nongwastore ♡";
       document.getElementById("lineOaInput").value = site.lineOa || "https://lin.ee/5PV9gJz";
       document.getElementById("musicUrlInput").value = site.musicUrl || "https://files.catbox.moe/6d22m4.mp3";
-      document.getElementById("bannerImgInput").value = site.bannerImg || "https://files.catbox.moe/b0y22y.gif";
-      document.getElementById("profileImgInput").value = site.profileImg || "https://files.catbox.moe/vps7f3.jpeg";
+      document.getElementById("bannerImgInput").value = banner;
+      document.getElementById("profileImgInput").value = profile;
+      document.getElementById("prev_bannerImg").src = banner;
+      document.getElementById("prev_profileImg").src = profile;
 
       const appsSnap = await db.collection(DB_APPS).get();
       productsData = [];
@@ -291,7 +404,7 @@
       });
 
       renderProductsEditor();
-      setNote("พร้อมแก้ไขข้อมูลสินค้าและข้อมูลสินค้าสำหรับคัดลอกค่ะ");
+      setNote("พร้อมเลือกรูปจากในเครื่องและแก้ไขข้อมูลสินค้าค่ะ");
     }
 
     function renderProductsEditor() {
@@ -302,6 +415,8 @@
       }
 
       box.innerHTML = productsData.map((p, pIdx) => {
+        const isDataUrl = String(p.thumb || "").startsWith("data:");
+        const thumbUrlValue = isDataUrl ? "" : (p.thumb || "");
         const plansHtml = (p.plans || []).map((pl, plIdx) => `
           <div class="plan-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -313,7 +428,7 @@
               <input type="number" class="input-box" placeholder="ราคา (บาท)" value="${escapeHtml(pl.price || 0)}" oninput="productsData[${pIdx}].plans[${plIdx}].price = Number(this.value || 0)">
             </div>
             <label class="field-label">ข้อมูลสินค้าเฉพาะแพ็กเกจ (ใช้ปุ่มคัดลอกข้อมูลสินค้า)</label>
-            <textarea class="textarea-box" style="min-height:60px;" placeholder="เช่น อีเมล/รหัส/ลิงก์/รายละเอียดที่ต้องการให้ลูกค้าคัดลอก" oninput="productsData[${pIdx}].plans[${plIdx}].productInfo = this.value">${escapeHtml(pl.productInfo || "")}</textarea>
+            <textarea class="textarea-box" style="min-height:60px;" placeholder="ใส่ข้อมูลสินค้าเฉพาะแพ็กเกจนี้" oninput="productsData[${pIdx}].plans[${plIdx}].productInfo = this.value">${escapeHtml(pl.productInfo || "")}</textarea>
           </div>
         `).join("");
 
@@ -327,10 +442,20 @@
               <input type="text" class="input-box" placeholder="ชื่อสินค้า" value="${escapeHtml(p.name)}" oninput="productsData[${pIdx}].name = this.value">
               <input type="text" class="input-box" placeholder="หมวดหมู่ เช่น app" value="${escapeHtml(p.category)}" oninput="productsData[${pIdx}].category = this.value">
             </div>
-            <div class="grid-2">
-              <input type="text" class="input-box" placeholder="ป้ายกำกับ (ไม่บังคับ)" value="${escapeHtml(p.badge)}" oninput="productsData[${pIdx}].badge = this.value">
-              <input type="text" class="input-box" placeholder="ลิงก์รูปปกสินค้า" value="${escapeHtml(p.thumb)}" oninput="productsData[${pIdx}].thumb = this.value">
+
+            <div class="upload-box">
+              <div class="upload-top">
+                <img class="thumb-prev" src="${escapeHtml(p.thumb || DEFAULT_THUMB)}" alt="Product">
+                <div style="flex:1;">
+                  <label class="field-label">รูปปกสินค้า (เลือกรูปจากในเครื่อง)</label>
+                  <input type="file" accept="image/*" onchange="onPickProductImage(event, ${pIdx})">
+                </div>
+              </div>
+              <input type="text" class="input-box" style="margin-bottom:0;" placeholder="${isDataUrl ? "กำลังใช้รูปที่อัปโหลดจากเครื่อง (วางลิงก์เพื่อเปลี่ยน)" : "หรือวางลิงก์รูปปกสินค้า"}" value="${escapeHtml(thumbUrlValue)}" oninput="onProductUrlInput(${pIdx}, this.value)">
             </div>
+
+            <input type="text" class="input-box" placeholder="ป้ายกำกับ (ไม่บังคับ)" value="${escapeHtml(p.badge)}" oninput="productsData[${pIdx}].badge = this.value">
+
             <label class="field-label">รายละเอียดสินค้า</label>
             <textarea class="textarea-box" style="min-height:56px;" oninput="productsData[${pIdx}].desc = this.value">${escapeHtml(p.desc)}</textarea>
 
@@ -345,6 +470,21 @@
           </div>
         `;
       }).join("");
+    }
+
+    async function onPickProductImage(e, pIdx) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      setNote("กำลังเตรียมรูปสินค้าจากในเครื่อง...");
+      productsData[pIdx].thumb = await fitImageSafe(file, 640, 135000);
+      renderProductsEditor();
+      setNote("เลือกรูปสินค้าแล้ว กด 'บันทึกข้อมูลทั้งหมด ♡'");
+      e.target.value = "";
+    }
+
+    function onProductUrlInput(pIdx, val) {
+      const clean = (val || "").trim();
+      if (clean) productsData[pIdx].thumb = clean;
     }
 
     function addProduct() {
@@ -419,7 +559,7 @@
       } catch (err) {
         console.error(err);
         setNote("บันทึกไม่สำเร็จ: " + (err.message || ""));
-        alert("บันทึกไม่สำเร็จค่ะ");
+        alert("บันทึกไม่สำเร็จค่ะ (หากรูปใหญ่เกิน 1MB ให้ลดจำนวนรูปต่อครั้งค่ะ)");
       } finally {
         btn.disabled = false;
         btn.textContent = "บันทึกข้อมูลทั้งหมด ♡";
