@@ -15,12 +15,16 @@
   <style>
     :root {
       --bg-blush: #fdf5f7;
+      --bg-sky: #eef6ff;
       --border-blush: #eccad4;
+      --border-sky: #cfe4ff;
       --accent-main: #d9829b;
       --accent-deep: #b85d78;
       --accent-soft: #fdf0f4;
+      --accent-blue: #6fa3e8;
       --text-main: #3b2f34;
       --text-muted: #7a666e;
+      --shadow-soft: 0 12px 28px rgba(184, 93, 120, 0.14);
     }
 
     *, *::before, *::after {
@@ -31,18 +35,18 @@
     }
 
     body {
-      background: radial-gradient(circle at top, #ffffff 0%, var(--bg-blush) 65%, #f4dce3 100%);
+      background:
+        radial-gradient(circle at 10% 8%, rgba(207, 228, 255, 0.5) 0%, transparent 45%),
+        radial-gradient(circle at 90% 15%, rgba(253, 210, 224, 0.6) 0%, transparent 48%),
+        linear-gradient(180deg, #ffffff 0%, var(--bg-blush) 65%, #f4dce3 100%);
       color: var(--text-main);
       min-height: 100vh;
-      padding: 20px 14px 80px;
+      padding: 20px 14px 96px;
       display: flex;
       justify-content: center;
     }
 
-    .container {
-      width: 100%;
-      max-width: 520px;
-    }
+    .container { width: 100%; max-width: 540px; }
 
     .card {
       background: rgba(255, 255, 255, 0.96);
@@ -50,28 +54,48 @@
       border-radius: 24px;
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 10px 24px rgba(184, 93, 120, 0.12);
+      box-shadow: var(--shadow-soft);
     }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-blush);
+      border-radius: 18px;
+      padding: 11px 10px;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(184, 93, 120, 0.08);
+    }
+
+    .stat-num { font-size: 16px; font-weight: 700; color: var(--accent-deep); }
+    .stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
     .tab-bar {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.95);
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.96);
       border: 1.5px solid var(--border-blush);
       border-radius: 22px;
       padding: 6px;
       margin-bottom: 14px;
       box-shadow: 0 6px 18px rgba(184, 93, 120, 0.1);
+      overflow-x: auto;
     }
 
     .tab-btn {
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 9px 6px;
+      padding: 9px 5px;
       border-radius: 16px;
       cursor: pointer;
       white-space: nowrap;
@@ -116,11 +140,7 @@
       margin-bottom: 8px;
     }
 
-    .textarea-box {
-      min-height: 76px;
-      resize: vertical;
-      line-height: 1.55;
-    }
+    .textarea-box { min-height: 76px; resize: vertical; line-height: 1.55; }
 
     .upload-box {
       background: #ffffff;
@@ -130,12 +150,7 @@
       margin-bottom: 8px;
     }
 
-    .upload-top {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
+    .upload-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 
     .thumb-prev {
       width: 60px;
@@ -155,7 +170,7 @@
       margin-bottom: 12px;
     }
 
-    .user-row-card {
+    .user-row-card, .log-card {
       background: #ffffff;
       border: 1.5px solid var(--border-blush);
       border-radius: 16px;
@@ -213,12 +228,7 @@
       cursor: pointer;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .hidden { display: none !important; }
     .status-note { text-align: center; font-size: 12.5px; color: var(--text-muted); margin-top: 10px; }
   </style>
@@ -243,11 +253,27 @@
         <button type="button" class="btn-small" onclick="handleLogout()">ออกระบบ</button>
       </div>
 
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="statUsers">0</div>
+          <div class="stat-lbl">สมาชิกทั้งหมด</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statProducts">0</div>
+          <div class="stat-lbl">รายการสินค้า</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statOrders">0</div>
+          <div class="stat-lbl">คำสั่งซื้อ</div>
+        </div>
+      </div>
+
       <div class="tab-bar">
-        <button type="button" class="tab-btn active" id="tabBtn-shop" onclick="switchAdminTab('shop')">ร้าน &amp; เพลง</button>
+        <button type="button" class="tab-btn active" id="tabBtn-shop" onclick="switchAdminTab('shop')">ร้าน</button>
         <button type="button" class="tab-btn" id="tabBtn-topup" onclick="switchAdminTab('topup')">เติมเงิน</button>
-        <button type="button" class="tab-btn" id="tabBtn-users" onclick="switchAdminTab('users')">สมาชิก &amp; ยศ</button>
+        <button type="button" class="tab-btn" id="tabBtn-users" onclick="switchAdminTab('users')">ยศ/ตัวแทน</button>
         <button type="button" class="tab-btn" id="tabBtn-products" onclick="switchAdminTab('products')">สินค้า</button>
+        <button type="button" class="tab-btn" id="tabBtn-logs" onclick="switchAdminTab('logs')">สลิป/ออเดอร์</button>
       </div>
 
       <!-- แท็บ 1: ร้าน & เพลง -->
@@ -258,8 +284,6 @@
           <input type="text" id="shopNameInput" class="input-box">
           <label class="field-label">ไบโอร้าน</label>
           <textarea id="shopBioInput" class="textarea-box"></textarea>
-          <label class="field-label">ลิงก์ Line OA</label>
-          <input type="url" id="lineOaInput" class="input-box">
           <label class="field-label">ลิงก์เพลง (.mp3)</label>
           <input type="url" id="musicUrlInput" class="input-box">
 
@@ -287,7 +311,7 @@
         </div>
       </div>
 
-      <!-- แท็บ 2: เติมเงิน & บัญชี -->
+      <!-- แท็บ 2: เติมเงิน & ตรวจสลิปอัตโนมัติ -->
       <div class="tab-panel" id="tabPanel-topup">
         <div class="card">
           <div class="card-title"><span>เติมเงินด่วนให้ลูกค้า</span></div>
@@ -301,7 +325,9 @@
         </div>
 
         <div class="card">
-          <div class="card-title"><span>แก้ไขเลขบัญชี &amp; การชำระเงิน</span></div>
+          <div class="card-title"><span>แก้ไขเลขบัญชี &amp; คีย์ตรวจสลิปอัตโนมัติ</span></div>
+          <label class="field-label">API Key ตรวจสลิปอัตโนมัติ</label>
+          <input type="text" id="slipVerifyKeyInput" class="input-box" value="71b766f5-9f78-480c-b626-a64551f043e1">
           <label class="field-label">ชื่อบัญชีที่แสดง</label>
           <input type="text" id="accountNameInput" class="input-box" placeholder="name : ปรียาภัทร">
           <div class="grid-2">
@@ -316,7 +342,7 @@
           </div>
           <label class="field-label">เบอร์รับซอง TrueMoney (Wallet)</label>
           <input type="text" id="walletPhoneInput" class="input-box" placeholder="0839106388">
-          <button type="button" class="btn-main" onclick="savePaymentOnly()">บันทึกเลขบัญชี ♡</button>
+          <button type="button" class="btn-main" onclick="savePaymentOnly()">บันทึกเลขบัญชี &amp; คีย์ตรวจสลิป ♡</button>
         </div>
       </div>
 
@@ -350,6 +376,7 @@
             <span>สมาชิก &amp; ปรับยศ</span>
             <button type="button" class="btn-small" onclick="loadUsersList()">รีเฟรช</button>
           </div>
+          <input type="text" id="userSearchInput" class="input-box" placeholder="ค้นหา Username..." oninput="renderUsersList()">
           <div id="usersListEditor"></div>
         </div>
       </div>
@@ -358,10 +385,26 @@
       <div class="tab-panel" id="tabPanel-products">
         <div class="card">
           <div class="card-title">
-            <span>สินค้า (สต็อก + ฟอร์มเต็ม + ข้อมูลสินค้า)</span>
+            <span>สินค้า (ราคาหน้าร้าน + ราคาตัวแทน + สต็อก)</span>
             <button type="button" class="btn-small" onclick="addProduct()">+ เพิ่มสินค้า</button>
           </div>
           <div id="productsEditor"></div>
+        </div>
+      </div>
+
+      <!-- แท็บ 5: ประวัติสลิป & คำสั่งซื้อ -->
+      <div class="tab-panel" id="tabPanel-logs">
+        <div class="card">
+          <div class="card-title">
+            <span>ประวัติตรวจสลิปอัตโนมัติ</span>
+            <button type="button" class="btn-small" onclick="loadLogs()">รีเฟรช</button>
+          </div>
+          <div id="slipsLogList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>ประวัติคำสั่งซื้อล่าสุด</span></div>
+          <div id="ordersLogList"></div>
         </div>
       </div>
 
@@ -374,6 +417,7 @@
     const AUTH_EMAIL = "nongwarakjeno@gmail.com";
     const AUTH_PASS = "16112009";
     const DEFAULT_THUMB = "https://files.catbox.moe/vps7f3.jpeg";
+    const DEFAULT_SLIP_KEY = "71b766f5-9f78-480c-b626-a64551f043e1";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCkcPDpXEX4Hopb8d7qJu1UypTKXEC0rqw",
@@ -391,15 +435,20 @@
     const DB_SITE = "nongwa_site";
     const DB_APPS = "nongwa_apps";
     const DB_USERS = "nongwa_users";
+    const DB_SLIPS = "nongwa_slips";
+    const DB_ORDERS = "nongwa_orders";
 
     let productsData = [];
     let usersData = [];
+    let slipsData = [];
+    let ordersData = [];
 
     function switchAdminTab(tab) {
-      ["shop", "topup", "users", "products"].forEach(t => {
+      ["shop", "topup", "users", "products", "logs"].forEach(t => {
         document.getElementById("tabBtn-" + t).classList.toggle("active", t === tab);
         document.getElementById("tabPanel-" + t).classList.toggle("active", t === tab);
       });
+      if (tab === "logs") loadLogs();
     }
 
     function escapeHtml(s) {
@@ -410,9 +459,7 @@
         .replace(/"/g, "&quot;");
     }
 
-    function setNote(msg) {
-      document.getElementById("statusNote").textContent = msg || "";
-    }
+    function setNote(msg) { document.getElementById("statusNote").textContent = msg || ""; }
 
     function normalizeEntries(rawList, legacyFullForm, legacyInfo) {
       if (Array.isArray(rawList) && rawList.length) {
@@ -422,10 +469,7 @@
         }));
       }
       if ((legacyFullForm && String(legacyFullForm).trim()) || (legacyInfo && String(legacyInfo).trim())) {
-        return [{
-          fullForm: String(legacyFullForm || ""),
-          productInfo: String(legacyInfo || "")
-        }];
+        return [{ fullForm: String(legacyFullForm || ""), productInfo: String(legacyInfo || "") }];
       }
       return [];
     }
@@ -463,40 +507,26 @@
     async function fitImageSafe(file, maxSide = 640, maxBytes = 135000) {
       const raw = await readRawDataUrl(file);
       if (new Blob([raw]).size <= maxBytes) return raw;
-
       const keepAlpha = file.type === "image/png" || file.type === "image/webp" || file.type === "image/gif";
       return new Promise(resolve => {
         const img = new Image();
         img.onload = () => {
-          let w = img.naturalWidth || maxSide;
-          let h = img.naturalHeight || maxSide;
+          let w = img.naturalWidth || maxSide, h = img.naturalHeight || maxSide;
           if (Math.max(w, h) > maxSide) {
-            if (w >= h) {
-              h = Math.max(1, Math.round((h * maxSide) / w));
-              w = maxSide;
-            } else {
-              w = Math.max(1, Math.round((w * maxSide) / h));
-              h = maxSide;
-            }
+            if (w >= h) { h = Math.max(1, Math.round((h * maxSide) / w)); w = maxSide; }
+            else { w = Math.max(1, Math.round((w * maxSide) / h)); h = maxSide; }
           }
           const canvas = document.createElement("canvas");
           const ctx = canvas.getContext("2d");
-          let out = raw;
-          let q = 0.78;
+          let out = raw, q = 0.78;
           for (let i = 0; i < 12; i++) {
-            canvas.width = w;
-            canvas.height = h;
+            canvas.width = w; canvas.height = h;
             ctx.clearRect(0, 0, w, h);
             ctx.drawImage(img, 0, 0, w, h);
             out = keepAlpha ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", q);
             if (new Blob([out]).size <= maxBytes) break;
-            if (!keepAlpha && q > 0.35) {
-              q -= 0.1;
-            } else {
-              w = Math.max(200, Math.round(w * 0.76));
-              h = Math.max(200, Math.round(h * 0.76));
-              q = 0.68;
-            }
+            if (!keepAlpha && q > 0.35) q -= 0.1;
+            else { w = Math.max(200, Math.round(w * 0.76)); h = Math.max(200, Math.round(h * 0.76)); q = 0.68; }
           }
           resolve(out);
         };
@@ -508,17 +538,21 @@
     async function onPickSiteImage(e, key) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      setNote("กำลังเตรียมรูปภาพจากในเครื่อง...");
       const imgData = await fitImageSafe(file, 640, 135000);
       document.getElementById(key + "Input").value = imgData;
       document.getElementById("prev_" + key).src = imgData;
-      setNote("เลือกรูปแล้ว กดบันทึกค่ะ");
       e.target.value = "";
     }
 
     function onSiteUrlInput(key, val) {
       const clean = (val || "").trim();
       if (clean) document.getElementById("prev_" + key).src = clean;
+    }
+
+    function updateStats() {
+      document.getElementById("statUsers").textContent = usersData.length;
+      document.getElementById("statProducts").textContent = productsData.length;
+      document.getElementById("statOrders").textContent = ordersData.length;
     }
 
     async function openDashboard() {
@@ -533,13 +567,13 @@
 
       document.getElementById("shopNameInput").value = site.shopName || "nongwastore";
       document.getElementById("shopBioInput").value = site.bio || "welcome to nongwastore ♡";
-      document.getElementById("lineOaInput").value = site.lineOa || "https://lin.ee/5PV9gJz";
       document.getElementById("musicUrlInput").value = site.musicUrl || "https://files.catbox.moe/6d22m4.mp3";
       document.getElementById("bannerImgInput").value = banner;
       document.getElementById("profileImgInput").value = profile;
       document.getElementById("prev_bannerImg").src = banner;
       document.getElementById("prev_profileImg").src = profile;
 
+      document.getElementById("slipVerifyKeyInput").value = site.slipVerifyKey || DEFAULT_SLIP_KEY;
       document.getElementById("accountNameInput").value = site.accountName || "name : ปรียาภัทร";
       document.getElementById("bankLabelInput").value = site.bankLabel || "kasikorn : 192-111-9751";
       document.getElementById("bankNumberInput").value = site.bankNumber || "1921119751";
@@ -565,136 +599,136 @@
           plans: plans.map(pl => ({
             label: pl.label || "",
             price: Number(pl.price || 0),
+            agentPrice: Number(pl.agentPrice ?? pl.price ?? 0),
             stock: Number(pl.stock ?? 0),
             entries: normalizeEntries(pl.entries, pl.fullForm, pl.productInfo)
           }))
         });
       });
 
+      await loadLogs();
       renderProductsEditor();
-      setNote("พร้อมใช้งานแบบแยกแท็บแล้วค่ะ");
+      updateStats();
+      setNote("พร้อมใช้งานครบ 5 แท็บแล้วค่ะ");
     }
 
     async function quickTopupOnly() {
       const username = document.getElementById("quickUsername").value.trim();
       const addAmount = Number(document.getElementById("quickTopupAmount").value || 0);
       if (!username || !addAmount) return alert("กรอก Username และจำนวนเงินให้ครบค่ะ");
-      try {
-        const ref = db.collection(DB_USERS).doc(username);
-        const snap = await ref.get();
-        if (!snap.exists) return alert("ไม่พบ Username นี้ค่ะ");
-        await ref.update({ balance: firebase.firestore.FieldValue.increment(addAmount) });
-        document.getElementById("quickTopupAmount").value = "";
-        alert(`เติมเงิน +${addAmount}฿ ให้คุณ ${username} สำเร็จแล้วค่ะ ♡`);
-        await loadUsersList();
-      } catch (err) {
-        alert("เติมเงินไม่สำเร็จ: " + (err.message || ""));
-      }
+      const ref = db.collection(DB_USERS).doc(username);
+      if (!(await ref.get()).exists) return alert("ไม่พบ Username นี้ค่ะ");
+      await ref.update({ balance: firebase.firestore.FieldValue.increment(addAmount) });
+      document.getElementById("quickTopupAmount").value = "";
+      alert(`เติมเงิน +${addAmount}฿ ให้คุณ ${username} สำเร็จแล้วค่ะ ♡`);
+      await loadUsersList();
     }
 
     async function savePaymentOnly() {
-      try {
-        await db.collection(DB_SITE).doc("main").set({
-          accountName: document.getElementById("accountNameInput").value.trim(),
-          bankLabel: document.getElementById("bankLabelInput").value.trim(),
-          bankNumber: document.getElementById("bankNumberInput").value.trim(),
-          walletPhone: document.getElementById("walletPhoneInput").value.trim()
-        }, { merge: true });
-        alert("บันทึกเลขบัญชีเรียบร้อยแล้วค่ะ ♡");
-      } catch (err) {
-        alert("บันทึกไม่สำเร็จ: " + (err.message || ""));
-      }
+      await db.collection(DB_SITE).doc("main").set({
+        slipVerifyKey: document.getElementById("slipVerifyKeyInput").value.trim() || DEFAULT_SLIP_KEY,
+        accountName: document.getElementById("accountNameInput").value.trim(),
+        bankLabel: document.getElementById("bankLabelInput").value.trim(),
+        bankNumber: document.getElementById("bankNumberInput").value.trim(),
+        walletPhone: document.getElementById("walletPhoneInput").value.trim()
+      }, { merge: true });
+      alert("บันทึกเลขบัญชีและคีย์ตรวจสลิปเรียบร้อยแล้วค่ะ ♡");
     }
 
     async function addNewAgent() {
       const username = document.getElementById("newAgentUsername").value.trim();
       const role = document.getElementById("newAgentRole").value;
       const balance = Number(document.getElementById("newAgentBalance").value || 0);
-
       if (!username) return alert("กรุณากรอกชื่อตัวแทนก่อนค่ะ");
-
-      try {
-        const ref = db.collection(DB_USERS).doc(username);
-        const snap = await ref.get();
-        if (snap.exists) {
-          await ref.set({ username, role, balance }, { merge: true });
-          alert(`อัปเดตตัวแทน "${username}" (ยศ: ${role}) เรียบร้อยแล้วค่ะ ♡`);
-        } else {
-          await ref.set({
-            username,
-            role,
-            balance,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-          alert(`เพิ่มตัวแทน "${username}" สำเร็จแล้วค่ะ ♡`);
-        }
-        document.getElementById("newAgentUsername").value = "";
-        document.getElementById("newAgentBalance").value = "0";
-        await loadUsersList();
-      } catch (err) {
-        alert("เพิ่มตัวแทนไม่สำเร็จ: " + (err.message || ""));
-      }
+      const ref = db.collection(DB_USERS).doc(username);
+      if ((await ref.get()).exists) await ref.set({ username, role, balance }, { merge: true });
+      else await ref.set({ username, role, balance, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      document.getElementById("newAgentUsername").value = "";
+      document.getElementById("newAgentBalance").value = "0";
+      alert(`บันทึกตัวแทน "${username}" (ยศ: ${role}) สำเร็จแล้วค่ะ ♡`);
+      await loadUsersList();
     }
 
     async function loadUsersList() {
       const box = document.getElementById("usersListEditor");
       box.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center;">กำลังโหลดรายชื่อสมาชิก...</div>`;
-      try {
-        const snap = await db.collection(DB_USERS).get();
-        usersData = [];
-        snap.forEach(doc => usersData.push({ id: doc.id, ...doc.data() }));
-        renderUsersList();
-      } catch (err) {
-        box.innerHTML = `<div style="font-size:12px; color:#b85d78; text-align:center;">โหลดรายชื่อสมาชิกไม่สำเร็จ</div>`;
-      }
+      const snap = await db.collection(DB_USERS).get();
+      usersData = [];
+      snap.forEach(doc => usersData.push({ id: doc.id, ...doc.data() }));
+      renderUsersList();
+      updateStats();
     }
 
     function renderUsersList() {
       const box = document.getElementById("usersListEditor");
-      if (!usersData.length) {
-        box.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center;">ยังไม่มีสมาชิกในระบบ</div>`;
+      const q = (document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
+      const list = usersData.filter(u => !q || String(u.username || u.id).toLowerCase().includes(q));
+      if (!list.length) {
+        box.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center;">ไม่พบสมาชิก</div>`;
         return;
       }
-      box.innerHTML = usersData.map((u, idx) => `
-        <div class="user-row-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <strong style="font-size:13px;">${escapeHtml(u.username || u.id)}</strong>
-            <span style="font-size:12px; color:var(--accent-deep); font-weight:700;">฿${Number(u.balance || 0).toFixed(2)}</span>
+      box.innerHTML = list.map(u => {
+        const idx = usersData.indexOf(u);
+        return `
+          <div class="user-row-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:13px;">${escapeHtml(u.username || u.id)}</strong>
+              <span style="font-size:12px; color:var(--accent-deep); font-weight:700;">฿${Number(u.balance || 0).toFixed(2)}</span>
+            </div>
+            <div class="grid-2">
+              <select class="select-box" style="margin-bottom:0;" id="userRole_${idx}">
+                <option value="user" ${u.role === "user" ? "selected" : ""}>user</option>
+                <option value="agent" ${u.role === "agent" ? "selected" : ""}>agent</option>
+                <option value="admin" ${u.role === "admin" ? "selected" : ""}>admin</option>
+              </select>
+              <input type="number" class="input-box" style="margin-bottom:0;" id="userAddBal_${idx}" placeholder="+ เติมเงิน (บาท)">
+            </div>
+            <button type="button" class="btn-small" style="width:100%; margin-top:6px;" onclick="updateSingleUser('${escapeHtml(u.id)}', ${idx})">บันทึกยศ &amp; เติมเงินให้ ${escapeHtml(u.username || u.id)}</button>
           </div>
-          <div class="grid-2">
-            <select class="select-box" style="margin-bottom:0;" id="userRole_${idx}">
-              <option value="user" ${u.role === "user" ? "selected" : ""}>user</option>
-              <option value="agent" ${u.role === "agent" ? "selected" : ""}>agent</option>
-              <option value="admin" ${u.role === "admin" ? "selected" : ""}>admin</option>
-            </select>
-            <input type="number" class="input-box" style="margin-bottom:0;" id="userAddBal_${idx}" placeholder="+ เติมเงิน (บาท)">
-          </div>
-          <button type="button" class="btn-small" style="width:100%; margin-top:6px;" onclick="updateSingleUser('${escapeHtml(u.id)}', ${idx})">บันทึกยศ &amp; เติมเงินให้ ${escapeHtml(u.username || u.id)}</button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     async function updateSingleUser(docId, idx) {
       const role = document.getElementById(`userRole_${idx}`).value;
       const addAmount = Number(document.getElementById(`userAddBal_${idx}`).value || 0);
+      const payload = { role };
+      if (addAmount !== 0) payload.balance = firebase.firestore.FieldValue.increment(addAmount);
+      await db.collection(DB_USERS).doc(docId).update(payload);
+      alert("อัปเดตยศและยอดเงินสำเร็จแล้วค่ะ ♡");
+      await loadUsersList();
+    }
+
+    async function loadLogs() {
+      const slipsBox = document.getElementById("slipsLogList");
+      const ordersBox = document.getElementById("ordersLogList");
       try {
-        const payload = { role };
-        if (addAmount !== 0) payload.balance = firebase.firestore.FieldValue.increment(addAmount);
-        await db.collection(DB_USERS).doc(docId).update(payload);
-        alert("อัปเดตยศและยอดเงินสำเร็จแล้วค่ะ ♡");
-        await loadUsersList();
-      } catch (err) {
-        alert("เกิดข้อผิดพลาด: " + (err.message || ""));
-      }
+        const sSnap = await db.collection(DB_SLIPS).limit(30).get();
+        slipsData = [];
+        sSnap.forEach(doc => slipsData.push({ id: doc.id, ...doc.data() }));
+
+        const oSnap = await db.collection(DB_ORDERS).limit(30).get();
+        ordersData = [];
+        oSnap.forEach(doc => ordersData.push({ id: doc.id, ...doc.data() }));
+        ordersData.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+      } catch (_) {}
+
+      slipsBox.innerHTML = slipsData.length
+        ? slipsData.map(s => `<div class="log-card"><strong>${escapeHtml(s.username || "-")}</strong> · +฿${Number(s.amount || 0).toFixed(2)}<div style="font-size:11.5px; color:var(--text-muted);">Ref: ${escapeHtml(s.transRef || s.id)}</div></div>`).join("")
+        : `<div style="font-size:12px; color:var(--text-muted); text-align:center;">ยังไม่มีประวัติสลิป</div>`;
+
+      ordersBox.innerHTML = ordersData.length
+        ? ordersData.map(o => `<div class="log-card"><strong>${escapeHtml(o.username || "-")}</strong> · ${escapeHtml(o.productName || "")} (${escapeHtml(o.planLabel || "")})<div style="font-size:11.5px; color:var(--accent-deep); font-weight:700;">฿${Number(o.price || 0)} · ${escapeHtml(o.tier || "user")}</div></div>`).join("")
+        : `<div style="font-size:12px; color:var(--text-muted); text-align:center;">ยังไม่มีคำสั่งซื้อ</div>`;
+      updateStats();
     }
 
     function renderProductsEditor() {
       const box = document.getElementById("productsEditor");
       if (!productsData.length) {
-        box.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted); text-align:center; padding:10px;">ยังไม่มีสินค้า กด "+ เพิ่มสินค้า" ด้านบนได้เลยค่ะ</div>`;
+        box.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted); text-align:center; padding:10px;">ยังไม่มีสินค้า</div>`;
         return;
       }
-
       box.innerHTML = productsData.map((p, pIdx) => {
         const isDataUrl = String(p.thumb || "").startsWith("data:");
         const thumbUrlValue = isDataUrl ? "" : (p.thumb || "");
@@ -719,9 +753,10 @@
                 <strong style="font-size:12px;">แพ็กเกจที่ ${plIdx + 1}</strong>
                 <button type="button" class="btn-del" onclick="removePlan(${pIdx}, ${plIdx})">ลบแพ็กเกจ</button>
               </div>
+              <input type="text" class="input-box" placeholder="ชื่อแพ็กเกจ เช่น 30 วัน" value="${escapeHtml(pl.label || "")}" oninput="productsData[${pIdx}].plans[${plIdx}].label = this.value">
               <div class="grid-2">
-                <input type="text" class="input-box" placeholder="ชื่อแพ็กเกจ เช่น 30 วัน" value="${escapeHtml(pl.label || "")}" oninput="productsData[${pIdx}].plans[${plIdx}].label = this.value">
-                <input type="number" min="0" class="input-box" placeholder="ราคา (บาท)" value="${escapeHtml(pl.price || 0)}" oninput="productsData[${pIdx}].plans[${plIdx}].price = Number(this.value || 0)">
+                <div><label class="field-label">ราคาหน้าร้าน (บาท)</label><input type="number" min="0" class="input-box" value="${escapeHtml(pl.price || 0)}" oninput="productsData[${pIdx}].plans[${plIdx}].price = Number(this.value || 0)"></div>
+                <div><label class="field-label">ราคาตัวแทน (บาท)</label><input type="number" min="0" class="input-box" value="${escapeHtml(pl.agentPrice ?? pl.price ?? 0)}" oninput="productsData[${pIdx}].plans[${plIdx}].agentPrice = Number(this.value || 0)"></div>
               </div>
               <label class="field-label">สต็อกของแพ็กเกจนี้</label>
               <input type="number" min="0" class="input-box" value="${escapeHtml(pl.stock ?? 0)}" oninput="productsData[${pIdx}].plans[${plIdx}].stock = Number(this.value || 0)">
@@ -744,38 +779,23 @@
               <input type="text" class="input-box" placeholder="ชื่อสินค้า" value="${escapeHtml(p.name)}" oninput="productsData[${pIdx}].name = this.value">
               <input type="text" class="input-box" placeholder="หมวดหมู่ เช่น app" value="${escapeHtml(p.category)}" oninput="productsData[${pIdx}].category = this.value">
             </div>
-
             <div class="upload-box">
               <div class="upload-top">
                 <img class="thumb-prev" src="${escapeHtml(p.thumb || DEFAULT_THUMB)}" alt="Product">
-                <div style="flex:1;">
-                  <label class="field-label">รูปปกสินค้า (เลือกรูปจากในเครื่อง)</label>
-                  <input type="file" accept="image/*" onchange="onPickProductImage(event, ${pIdx})">
-                </div>
+                <div style="flex:1;"><label class="field-label">รูปปกสินค้า (เลือกรูปจากในเครื่อง)</label><input type="file" accept="image/*" onchange="onPickProductImage(event, ${pIdx})"></div>
               </div>
-              <input type="text" class="input-box" style="margin-bottom:0;" placeholder="${isDataUrl ? "กำลังใช้รูปที่อัปโหลดจากเครื่อง (วางลิงก์เพื่อเปลี่ยน)" : "หรือวางลิงก์รูปปกสินค้า"}" value="${escapeHtml(thumbUrlValue)}" oninput="onProductUrlInput(${pIdx}, this.value)">
+              <input type="text" class="input-box" style="margin-bottom:0;" placeholder="${isDataUrl ? "กำลังใช้รูปที่อัปโหลดจากเครื่อง" : "หรือวางลิงก์รูปปกสินค้า"}" value="${escapeHtml(thumbUrlValue)}" oninput="onProductUrlInput(${pIdx}, this.value)">
             </div>
-
             <div class="grid-2">
-              <div>
-                <label class="field-label">ป้ายกำกับ (ไม่บังคับ)</label>
-                <input type="text" class="input-box" value="${escapeHtml(p.badge)}" oninput="productsData[${pIdx}].badge = this.value">
-              </div>
-              <div>
-                <label class="field-label">สต็อกของ (รวม/เริ่มต้น)</label>
-                <input type="number" min="0" class="input-box" value="${escapeHtml(p.stock ?? 0)}" oninput="productsData[${pIdx}].stock = Number(this.value || 0)">
-              </div>
+              <div><label class="field-label">ป้ายกำกับ</label><input type="text" class="input-box" value="${escapeHtml(p.badge)}" oninput="productsData[${pIdx}].badge = this.value"></div>
+              <div><label class="field-label">สต็อกของ</label><input type="number" min="0" class="input-box" value="${escapeHtml(p.stock ?? 0)}" oninput="productsData[${pIdx}].stock = Number(this.value || 0)"></div>
             </div>
-
             <label class="field-label">รายละเอียดสินค้า</label>
             <textarea class="textarea-box" style="min-height:56px;" oninput="productsData[${pIdx}].desc = this.value">${escapeHtml(p.desc)}</textarea>
-
-            <label class="field-label" style="color:var(--accent-deep); font-weight:700;">ฟอร์มเต็ม (ค่าเริ่มต้นของสินค้า)</label>
+            <label class="field-label" style="color:var(--accent-deep); font-weight:700;">ฟอร์มเต็ม (ค่าเริ่มต้น)</label>
             <textarea class="textarea-box" oninput="productsData[${pIdx}].fullForm = this.value">${escapeHtml(p.fullForm)}</textarea>
-
-            <label class="field-label" style="color:var(--accent-deep); font-weight:700;">ข้อมูลสินค้า (ค่าเริ่มต้นของสินค้า)</label>
+            <label class="field-label" style="color:var(--accent-deep); font-weight:700;">ข้อมูลสินค้า (ค่าเริ่มต้น)</label>
             <textarea class="textarea-box" oninput="productsData[${pIdx}].productInfo = this.value">${escapeHtml(p.productInfo)}</textarea>
-
             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
               <span style="font-size:12px; font-weight:700;">แพ็กเกจ</span>
               <button type="button" class="btn-small" onclick="addPlan(${pIdx})">+ เพิ่มแพ็กเกจ</button>
@@ -789,60 +809,30 @@
     async function onPickProductImage(e, pIdx) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      setNote("กำลังเตรียมรูปสินค้าจากในเครื่อง...");
       productsData[pIdx].thumb = await fitImageSafe(file, 640, 135000);
       renderProductsEditor();
-      setNote("เลือกรูปสินค้าแล้ว กดบันทึกค่ะ");
       e.target.value = "";
     }
-
-    function onProductUrlInput(pIdx, val) {
-      const clean = (val || "").trim();
-      if (clean) productsData[pIdx].thumb = clean;
-    }
-
-    function addProduct() {
-      productsData.push({
-        id: "prod_" + Date.now(),
-        name: "", category: "app", badge: "", thumb: "", desc: "", stock: 0, fullForm: "", productInfo: "",
-        plans: [{ label: "1 เดือน", price: 0, stock: 0, entries: [{ fullForm: "", productInfo: "" }] }]
-      });
-      renderProductsEditor();
-    }
-
-    function removeProduct(pIdx) { productsData.splice(pIdx, 1); renderProductsEditor(); }
-
-    function addPlan(pIdx) {
-      productsData[pIdx].plans.push({ label: "", price: 0, stock: 0, entries: [{ fullForm: "", productInfo: "" }] });
-      renderProductsEditor();
-    }
-
+    function onProductUrlInput(pIdx, val) { const clean = (val || "").trim(); if (clean) productsData[pIdx].thumb = clean; }
+    function addProduct() { productsData.push({ id: "prod_" + Date.now(), name: "", category: "app", badge: "", thumb: "", desc: "", stock: 0, fullForm: "", productInfo: "", plans: [{ label: "1 เดือน", price: 0, agentPrice: 0, stock: 0, entries: [{ fullForm: "", productInfo: "" }] }] }); renderProductsEditor(); updateStats(); }
+    function removeProduct(pIdx) { productsData.splice(pIdx, 1); renderProductsEditor(); updateStats(); }
+    function addPlan(pIdx) { productsData[pIdx].plans.push({ label: "", price: 0, agentPrice: 0, stock: 0, entries: [{ fullForm: "", productInfo: "" }] }); renderProductsEditor(); }
     function removePlan(pIdx, plIdx) { productsData[pIdx].plans.splice(plIdx, 1); renderProductsEditor(); }
-
-    function addPlanEntry(pIdx, plIdx) {
-      if (!Array.isArray(productsData[pIdx].plans[plIdx].entries)) productsData[pIdx].plans[plIdx].entries = [];
-      productsData[pIdx].plans[plIdx].entries.push({ fullForm: "", productInfo: "" });
-      renderProductsEditor();
-    }
-
-    function removePlanEntry(pIdx, plIdx, eIdx) {
-      productsData[pIdx].plans[plIdx].entries.splice(eIdx, 1);
-      renderProductsEditor();
-    }
+    function addPlanEntry(pIdx, plIdx) { productsData[pIdx].plans[plIdx].entries.push({ fullForm: "", productInfo: "" }); renderProductsEditor(); }
+    function removePlanEntry(pIdx, plIdx, eIdx) { productsData[pIdx].plans[plIdx].entries.splice(eIdx, 1); renderProductsEditor(); }
 
     async function saveAll() {
       const btn = document.getElementById("saveBtn");
       btn.disabled = true;
       btn.textContent = "กำลังบันทึก...";
-
       try {
         await db.collection(DB_SITE).doc("main").set({
           shopName: document.getElementById("shopNameInput").value.trim() || "nongwastore",
           bio: document.getElementById("shopBioInput").value,
-          lineOa: document.getElementById("lineOaInput").value.trim(),
           musicUrl: document.getElementById("musicUrlInput").value.trim(),
           bannerImg: document.getElementById("bannerImgInput").value.trim(),
           profileImg: document.getElementById("profileImgInput").value.trim(),
+          slipVerifyKey: document.getElementById("slipVerifyKeyInput").value.trim() || DEFAULT_SLIP_KEY,
           accountName: document.getElementById("accountNameInput").value.trim(),
           bankLabel: document.getElementById("bankLabelInput").value.trim(),
           bankNumber: document.getElementById("bankNumberInput").value.trim(),
@@ -854,8 +844,7 @@
         existing.forEach(doc => batch.delete(doc.ref));
 
         productsData.forEach((p, idx) => {
-          const docId = p.id || ("prod_" + idx);
-          const ref = db.collection(DB_APPS).doc(docId);
+          const ref = db.collection(DB_APPS).doc(p.id || ("prod_" + idx));
           batch.set(ref, {
             name: (p.name || "").trim(),
             category: (p.category || "app").trim(),
@@ -872,6 +861,7 @@
               return {
                 label: (pl.label || "").trim(),
                 price: Number(pl.price || 0),
+                agentPrice: Number(pl.agentPrice ?? pl.price ?? 0),
                 stock: Number(pl.stock ?? 0),
                 entries: cleanEntries,
                 fullForm: cleanEntries[0]?.fullForm || "",
@@ -885,7 +875,6 @@
         setNote("บันทึกข้อมูลสำเร็จแล้วค่ะ");
         alert("บันทึกข้อมูลสำเร็จแล้วค่ะ! ♡");
       } catch (err) {
-        console.error(err);
         setNote("บันทึกไม่สำเร็จ: " + (err.message || ""));
         alert("บันทึกไม่สำเร็จค่ะ");
       } finally {
