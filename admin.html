@@ -42,7 +42,6 @@
     .stock-pair-label { font-size: 12px; font-weight: 600; color: var(--text); margin: 6px 0 3px; display: block; }
     .img-picker-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
     .img-preview-mini { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; border: 1px solid var(--c-border); background: #fff9fb; flex-shrink: 0; }
-    .sync-banner { background: #fff7ed; border: 1.5px solid #fdba74; color: #9a3412; border-radius: 14px; padding: 9px 12px; font-size: 12.5px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .btn { width: 100%; padding: 12px; border-radius: 18px; border: none; font-size: 14.5px; font-weight: 700; cursor: pointer; background: linear-gradient(135deg, var(--c-border), var(--c-main)); color: #fff; margin-top: 8px; }
     .btn-secondary { background: #fff; color: var(--c-deep); border: 1.5px solid var(--c-border); }
     .agent-item-card { background: #fff; border: 1px solid var(--c-border); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
@@ -91,10 +90,6 @@
     <div class="tab-content" id="tab-apps">
       <div class="card">
         <div class="title">จัดการสต็อกรายแอพ ♡</div>
-        <div id="stockSyncBanner" class="sync-banner hidden">
-          <span>มีการตัดสต็อกใหม่จากฝั่งลูกค้าแล้ว</span>
-          <button type="button" class="btn-mini" onclick="applyLatestServerApps()">ซิงก์สต็อกล่าสุด</button>
-        </div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px; flex-wrap:wrap;">
           <div class="app-selector-bar" id="appSelectorBar" style="margin-bottom:0; flex:1;"></div>
           <button type="button" class="btn-mini" onclick="addApp()">+ เพิ่มแอพ</button>
@@ -130,8 +125,8 @@
   const DEFAULT_ADMIN_EMAIL = "nongwarakjeno@gmail.com", DEFAULT_ADMIN_PASS = "16112009";
 
   let adminUser = "nongwa", adminEmail = DEFAULT_ADMIN_EMAIL, adminPass = DEFAULT_ADMIN_PASS;
-  let appsEditData = [], latestServerAppsData = [], activeAppIdx = 0;
-  let appsUnsub = null, isDirtyApps = false, isFirstAppsSnapshot = true, isSavingApps = false;
+  let appsEditData = [], activeAppIdx = 0;
+  let appsUnsub = null, isFirstAppsSnapshot = true, isSavingApps = false;
   const escapeHTML = s => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
   function showAdminToast(title, detail) {
@@ -153,7 +148,7 @@
       if (inp) inp.value = dataUrl;
       const prev = document.getElementById(prevId);
       if (prev) prev.src = dataUrl;
-      if (inputId === "appThumbInput" && appsEditData[activeAppIdx]) { appsEditData[activeAppIdx].thumb = dataUrl; isDirtyApps = true; }
+      if (inputId === "appThumbInput" && appsEditData[activeAppIdx]) appsEditData[activeAppIdx].thumb = dataUrl;
     };
     reader.readAsDataURL(file);
   }
@@ -212,40 +207,30 @@
     if (appsUnsub) appsUnsub();
     isFirstAppsSnapshot = true;
     appsUnsub = db.collection(DB_APPS).orderBy("order", "asc").onSnapshot(snap => {
-      latestServerAppsData = snap.docs.map(doc => {
+      const serverApps = snap.docs.map(doc => {
         const d = doc.data();
         return { id: doc.id, ...d, plans: (d.plans || []).map(p => ({ ...p, sets: normalizeSets(p) })) };
       });
-      if (!latestServerAppsData.length) {
+      if (!serverApps.length) {
         if (!appsEditData.length) { addApp(false); renderPerAppEditor(); }
         isFirstAppsSnapshot = false;
         return;
       }
-      if (isFirstAppsSnapshot || (!isDirtyApps && !isSavingApps)) {
-        appsEditData = cloneApps(latestServerAppsData);
+      if (!isSavingApps) {
+        appsEditData = cloneApps(serverApps);
         activeAppIdx = Math.max(0, Math.min(activeAppIdx, appsEditData.length - 1));
-        document.getElementById("stockSyncBanner").classList.add("hidden");
         renderPerAppEditor();
-      } else if (!isSavingApps) {
-        document.getElementById("stockSyncBanner").classList.remove("hidden");
-        showAdminToast("สต็อกอัปเดตอัตโนมัติ ♡", "มีลูกค้าซื้อสินค้า กดซิงก์สต็อกล่าสุดเพื่อดูจำนวนใหม่ได้เลย");
+        if (!isFirstAppsSnapshot) {
+          showAdminToast("ตัดสต็อกอัตโนมัติแล้ว ♡", "ชุดที่ลูกค้าซื้อหายจากรายการเรียบร้อย");
+        }
       }
       isFirstAppsSnapshot = false;
     });
   }
 
-  function applyLatestServerApps() {
-    appsEditData = cloneApps(latestServerAppsData);
-    activeAppIdx = Math.max(0, Math.min(activeAppIdx, appsEditData.length - 1));
-    isDirtyApps = false;
-    document.getElementById("stockSyncBanner").classList.add("hidden");
-    renderPerAppEditor();
-  }
-
   function addApp(rerender = true) {
     appsEditData.push({ name: `แอพใหม่ ${appsEditData.length + 1}`, thumb: "", desc: "", order: appsEditData.length, plans: [{ name: "", price: 10, agentPrice: 0, sets: [], stock: [] }] });
     activeAppIdx = appsEditData.length - 1;
-    isDirtyApps = true;
     if (rerender) renderPerAppEditor();
   }
 
@@ -255,7 +240,6 @@
     appsEditData.splice(activeAppIdx, 1);
     if (!appsEditData.length) addApp(false);
     activeAppIdx = Math.max(0, Math.min(activeAppIdx, appsEditData.length - 1));
-    isDirtyApps = true;
     renderPerAppEditor();
   }
 
@@ -270,9 +254,9 @@
         <div class="stock-entry">
           <div class="stock-entry-head"><strong style="font-size:12.5px;color:var(--c-deep);">ชุดที่ ${sIdx + 1}</strong><button type="button" class="btn-mini" onclick="removeSet(${pIdx},${sIdx})">ลบชุด</button></div>
           <label class="stock-pair-label">ฟอร์ม</label>
-          <textarea class="textarea-box" style="font-family:monospace;font-size:12px;" placeholder="ใส่ฟอร์ม..." oninput="isDirtyApps=true;appsEditData[activeAppIdx].plans[${pIdx}].sets[${sIdx}].form=this.value">${escapeHTML(s.form || "")}</textarea>
+          <textarea class="textarea-box" style="font-family:monospace;font-size:12px;" placeholder="ใส่ฟอร์ม..." oninput="appsEditData[activeAppIdx].plans[${pIdx}].sets[${sIdx}].form=this.value">${escapeHTML(s.form || "")}</textarea>
           <label class="stock-pair-label">เฉพาะข้อมูลสินค้า</label>
-          <textarea class="textarea-box" style="font-family:monospace;font-size:12px;" placeholder="ใส่เฉพาะข้อมูลสินค้า..." oninput="isDirtyApps=true;appsEditData[activeAppIdx].plans[${pIdx}].sets[${sIdx}].itemData=this.value">${escapeHTML(s.itemData || "")}</textarea>
+          <textarea class="textarea-box" style="font-family:monospace;font-size:12px;" placeholder="ใส่เฉพาะข้อมูลสินค้า..." oninput="appsEditData[activeAppIdx].plans[${pIdx}].sets[${sIdx}].itemData=this.value">${escapeHTML(s.itemData || "")}</textarea>
         </div>
       `).join("");
 
@@ -280,9 +264,9 @@
         <div class="plan-card">
           <div class="plan-head"><strong style="color:var(--c-deep);font-size:13.5px;">แพ็กเกจที่ ${pIdx + 1}</strong><button type="button" class="btn-mini" onclick="removePlan(${pIdx})">ลบแพ็กเกจ</button></div>
           <div class="plan-row">
-            <input type="text" class="input-box" style="flex:2;" placeholder="ชื่อแพ็กเกจ เช่น 30 วัน" value="${escapeHTML(p.name)}" oninput="isDirtyApps=true;appsEditData[activeAppIdx].plans[${pIdx}].name=this.value">
-            <input type="number" class="input-box" style="flex:1;" placeholder="ราคา" value="${p.price}" oninput="isDirtyApps=true;appsEditData[activeAppIdx].plans[${pIdx}].price=parseFloat(this.value)||0">
-            <input type="number" class="input-box" style="flex:1;" placeholder="ราคาส่ง" value="${p.agentPrice||''}" oninput="isDirtyApps=true;appsEditData[activeAppIdx].plans[${pIdx}].agentPrice=parseFloat(this.value)||0">
+            <input type="text" class="input-box" style="flex:2;" placeholder="ชื่อแพ็กเกจ เช่น 30 วัน" value="${escapeHTML(p.name)}" oninput="appsEditData[activeAppIdx].plans[${pIdx}].name=this.value">
+            <input type="number" class="input-box" style="flex:1;" placeholder="ราคา" value="${p.price}" oninput="appsEditData[activeAppIdx].plans[${pIdx}].price=parseFloat(this.value)||0">
+            <input type="number" class="input-box" style="flex:1;" placeholder="ราคาส่ง" value="${p.agentPrice||''}" oninput="appsEditData[activeAppIdx].plans[${pIdx}].agentPrice=parseFloat(this.value)||0">
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <span style="font-size:12.5px;font-weight:700;">ชุดฟอร์มเต็ม & ข้อมูลสินค้า (${sets.length})</span>
@@ -294,19 +278,19 @@
     }).join("");
 
     document.getElementById("activeAppEditor").innerHTML = `
-      <div class="field-group"><label class="field-label">ชื่อแอพ</label><input type="text" class="input-box" value="${escapeHTML(app.name)}" oninput="isDirtyApps=true;appsEditData[activeAppIdx].name=this.value;renderAppBarOnly();"></div>
-      <div class="field-group"><label class="field-label">รูปปกแอพ (URL หรือเลือกจากเครื่อง)</label><input type="text" id="appThumbInput" class="input-box" value="${escapeHTML(app.thumb)}" oninput="isDirtyApps=true;appsEditData[activeAppIdx].thumb=this.value;document.getElementById('prevAppThumb').src=this.value;"><div class="img-picker-row"><img id="prevAppThumb" class="img-preview-mini" src="${escapeHTML(app.thumb)}" alt=""><input type="file" accept="image/*" onchange="pickImageToInput(event, 'appThumbInput', 'prevAppThumb')"></div></div>
-      <div class="field-group"><label class="field-label">คำอธิบาย</label><input type="text" class="input-box" value="${escapeHTML(app.desc||'')}" oninput="isDirtyApps=true;appsEditData[activeAppIdx].desc=this.value"></div>
+      <div class="field-group"><label class="field-label">ชื่อแอพ</label><input type="text" class="input-box" value="${escapeHTML(app.name)}" oninput="appsEditData[activeAppIdx].name=this.value;renderAppBarOnly();"></div>
+      <div class="field-group"><label class="field-label">รูปปกแอพ (URL หรือเลือกจากเครื่อง)</label><input type="text" id="appThumbInput" class="input-box" value="${escapeHTML(app.thumb)}" oninput="appsEditData[activeAppIdx].thumb=this.value;document.getElementById('prevAppThumb').src=this.value;"><div class="img-picker-row"><img id="prevAppThumb" class="img-preview-mini" src="${escapeHTML(app.thumb)}" alt=""><input type="file" accept="image/*" onchange="pickImageToInput(event, 'appThumbInput', 'prevAppThumb')"></div></div>
+      <div class="field-group"><label class="field-label">คำอธิบาย</label><input type="text" class="input-box" value="${escapeHTML(app.desc||'')}" oninput="appsEditData[activeAppIdx].desc=this.value"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 8px;"><strong style="font-size:13.5px;color:var(--c-deep);">แพ็กเกจ</strong><button type="button" class="btn-mini" onclick="addPlan()">+ เพิ่มแพ็กเกจ</button></div>
       ${plansHtml}
     `;
   }
 
   function renderAppBarOnly() { document.getElementById("appSelectorBar").innerHTML = appsEditData.map((app, i) => `<button type="button" class="app-pill ${i === activeAppIdx ? 'active' : ''}" onclick="activeAppIdx=${i};renderPerAppEditor();">${escapeHTML(app.name || `แอพ ${i+1}`)}</button>`).join(""); }
-  function addPlan() { (appsEditData[activeAppIdx].plans = appsEditData[activeAppIdx].plans || []).push({ name: "", price: 10, agentPrice: 0, sets: [], stock: [] }); isDirtyApps = true; renderPerAppEditor(); }
-  function removePlan(pIdx) { appsEditData[activeAppIdx].plans.splice(pIdx, 1); isDirtyApps = true; renderPerAppEditor(); }
-  function addSet(pIdx) { const plan = appsEditData[activeAppIdx].plans[pIdx]; plan.sets = plan.sets || []; plan.sets.push({ form: "", itemData: "" }); isDirtyApps = true; renderPerAppEditor(); }
-  function removeSet(pIdx, sIdx) { appsEditData[activeAppIdx].plans[pIdx].sets.splice(sIdx, 1); isDirtyApps = true; renderPerAppEditor(); }
+  function addPlan() { (appsEditData[activeAppIdx].plans = appsEditData[activeAppIdx].plans || []).push({ name: "", price: 10, agentPrice: 0, sets: [], stock: [] }); renderPerAppEditor(); }
+  function removePlan(pIdx) { appsEditData[activeAppIdx].plans.splice(pIdx, 1); renderPerAppEditor(); }
+  function addSet(pIdx) { const plan = appsEditData[activeAppIdx].plans[pIdx]; plan.sets = plan.sets || []; plan.sets.push({ form: "", itemData: "" }); renderPerAppEditor(); }
+  function removeSet(pIdx, sIdx) { appsEditData[activeAppIdx].plans[pIdx].sets.splice(sIdx, 1); renderPerAppEditor(); }
 
   let firstOrderLoad = true;
   function listenOrdersAdminToast() {
@@ -349,8 +333,6 @@
         batch.set(db.collection(DB_APPS).doc(`app_${idx}`), { name: app.name, thumb: app.thumb, desc: app.desc || "", order: idx, plans: cleanedPlans }, { merge: true });
       });
       await batch.commit();
-      isDirtyApps = false;
-      document.getElementById("stockSyncBanner").classList.add("hidden");
       alert("บันทึกแอพ & สต็อกเรียบร้อยแล้วค่ะ ♡");
     } finally { isSavingApps = false; }
   }
