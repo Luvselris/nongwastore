@@ -80,7 +80,7 @@
           <label class="field-label">รูปแบนเนอร์ (URL หรือเลือกจากเครื่อง)</label>
           <input type="text" id="cfgBanner" class="input-box">
           <div class="img-picker-row">
-            <img id="prevBanner" class="img-preview-mini" src="" alt="">
+            <img id="prevBanner" class="img-preview-mini" src="https://files.catbox.moe/b0y22y.gif" alt="">
             <input type="file" accept="image/*" onchange="pickImageToInput(event, 'cfgBanner', 'prevBanner')">
           </div>
         </div>
@@ -166,6 +166,7 @@
   const db = firebase.firestore();
 
   const DB_SITE = "nongwa_site", DB_APPS = "nongwa_apps", DB_ORDERS = "nongwa_orders", DB_USERS = "nongwa_users";
+  const DEFAULT_BANNER_URL = "https://files.catbox.moe/b0y22y.gif";
   const PUN_SONG_URL = "https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%A7%20%E0%B9%80%E0%B8%AB%E0%B8%A5%E0%B8%B7%E0%B8%AD%E0%B8%87%20%E0%B9%81%E0%B8%94%E0%B8%87%20(Get%20high)%20-%20PUN%2C%20THE%20TOYS%20(HQ%20Audio).mp3";
   const DEFAULT_ADMIN_EMAIL = "nongwarakjeno@gmail.com", DEFAULT_ADMIN_PASS = "16112009";
 
@@ -233,7 +234,8 @@
       const d = doc.exists ? doc.data() : {};
       document.getElementById("cfgShopName").value = d.shopName || "nongwastore";
       document.getElementById("cfgShopBio").value = d.shopBio || "welcome to nongwastore ♡";
-      document.getElementById("cfgBanner").value = d.bannerImg || ""; document.getElementById("prevBanner").src = d.bannerImg || "";
+      const bannerVal = (d.bannerImg || DEFAULT_BANNER_URL).trim();
+      document.getElementById("cfgBanner").value = bannerVal; document.getElementById("prevBanner").src = bannerVal;
       document.getElementById("cfgProfile").value = d.profileImg || ""; document.getElementById("prevProfile").src = d.profileImg || "";
       document.getElementById("cfgLineOa").value = d.lineOaUrl || "";
       document.getElementById("cfgMusic").value = d.musicUrl || PUN_SONG_URL;
@@ -397,7 +399,7 @@
   async function saveGeneralConfig() {
     await db.collection(DB_SITE).doc("config").set({
       shopName: document.getElementById("cfgShopName").value.trim(), shopBio: document.getElementById("cfgShopBio").value.trim(),
-      bannerImg: document.getElementById("cfgBanner").value.trim(), profileImg: document.getElementById("cfgProfile").value.trim(),
+      bannerImg: (document.getElementById("cfgBanner").value || DEFAULT_BANNER_URL).trim(), profileImg: document.getElementById("cfgProfile").value.trim(),
       lineOaUrl: document.getElementById("cfgLineOa").value.trim(), musicUrl: document.getElementById("cfgMusic").value.trim(),
       bankName: document.getElementById("cfgBankName").value.trim(), bankAccount: document.getElementById("cfgBankAccount").value.trim(),
       bankAccountHolder: document.getElementById("cfgBankHolder").value.trim(), bankArtText: document.getElementById("cfgBankArtText").value,
