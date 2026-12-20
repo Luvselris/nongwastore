@@ -4,83 +4,40 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Admin Dashboard ♡ nongwastore</title>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-
   <style>
-    :root {
-      --c-border: #fbcfe8;
-      --c-main: #f472b6;
-      --c-deep: #db2777;
-      --agent-gold: #f59e0b;
-      --card-bg: rgba(255, 255, 255, 0.96);
-      --text: #3b354d;
-    }
+    :root { --c-border: #fbcfe8; --c-main: #f472b6; --c-deep: #db2777; --agent-gold: #f59e0b; --card-bg: rgba(255,255,255,0.96); --text: #3b354d; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Quicksand', 'Mitr', sans-serif; }
-    body {
-      background: radial-gradient(circle at top, #ffffff 0%, #fdf2f8 55%, #ede9fe 100%);
-      color: var(--text); min-height: 100vh; padding: 20px 14px 60px; display: flex; justify-content: center;
-    }
+    body { background: radial-gradient(circle at top, #ffffff 0%, #fdf2f8 55%, #ede9fe 100%); color: var(--text); min-height: 100vh; padding: 20px 14px 60px; display: flex; justify-content: center; }
     .container { width: 100%; max-width: 500px; }
-    .admin-toast-stack {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-      width: calc(100% - 24px); max-width: 460px; z-index: 999999;
-      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
-    }
-    .admin-toast-item {
-      background: #ffffff; border: 1.5px solid var(--c-main); border-radius: 18px;
-      padding: 11px 14px; box-shadow: 0 8px 22px rgba(244, 114, 182, 0.32); pointer-events: auto;
-    }
-    .card {
-      background: var(--card-bg); border-radius: 24px; padding: 20px;
-      box-shadow: 0 10px 25px rgba(244, 114, 182, 0.25); border: 1.5px solid #fff; margin-bottom: 16px;
-    }
+    .admin-toast-stack { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 460px; z-index: 999999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .admin-toast-item { background: #fff; border: 1.5px solid var(--c-main); border-radius: 18px; padding: 11px 14px; box-shadow: 0 8px 22px rgba(244,114,182,0.32); pointer-events: auto; }
+    .card { background: var(--card-bg); border-radius: 24px; padding: 20px; box-shadow: 0 10px 25px rgba(244,114,182,0.25); border: 1.5px solid #fff; margin-bottom: 16px; }
     .title { font-size: 18px; font-weight: 700; color: var(--c-main); text-align: center; margin-bottom: 14px; }
     .section-divider { border: none; border-top: 1.5px dashed var(--c-border); margin: 18px 0 14px; }
     .sub-title { font-size: 14.5px; font-weight: 700; color: var(--c-deep); margin-bottom: 10px; }
     .field-group { margin-bottom: 12px; }
     .field-label { font-size: 13px; font-weight: 600; margin-bottom: 4px; display: block; }
-    .input-box, .textarea-box {
-      width: 100%; padding: 11px 14px; border-radius: 14px; border: 1.5px solid var(--c-border);
-      outline: none; font-size: 13.5px; background: #fff;
-    }
+    .input-box, .textarea-box { width: 100%; padding: 11px 14px; border-radius: 14px; border: 1.5px solid var(--c-border); outline: none; font-size: 13.5px; background: #fff; }
     .textarea-box { min-height: 80px; resize: vertical; }
     .nav-tabs { display: flex; gap: 4px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; }
     .nav-tabs::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      flex-shrink: 0; padding: 9px 12px; border: none; border-radius: 16px;
-      background: #ffffff; color: var(--text); font-weight: 600; cursor: pointer;
-      border: 1px solid var(--c-border); font-size: 12.5px;
-    }
+    .tab-btn { flex-shrink: 0; padding: 9px 12px; border: none; border-radius: 16px; background: #fff; color: var(--text); font-weight: 600; cursor: pointer; border: 1px solid var(--c-border); font-size: 12.5px; }
     .tab-btn.active { background: linear-gradient(135deg, var(--c-border), var(--c-main)); color: #fff; border-color: transparent; }
     .badge-count { background: #ef4444; color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 99px; margin-left: 4px; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
-    .bulk-add-bar {
-      display: flex; gap: 6px; align-items: center; background: #fdf2f8;
-      border: 1.5px dashed var(--c-main); border-radius: 16px; padding: 10px; margin-bottom: 12px; flex-wrap: wrap;
-    }
-    .btn-mini {
-      border: 1.5px solid var(--c-border); background: #fff; color: var(--c-main);
-      border-radius: 12px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
+    .bulk-add-bar { display: flex; gap: 6px; align-items: center; background: #fdf2f8; border: 1.5px dashed var(--c-main); border-radius: 16px; padding: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .btn-mini { border: 1.5px solid var(--c-border); background: #fff; color: var(--c-main); border-radius: 12px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .app-admin-card, .claim-admin-card { background: #fff; border: 1.5px solid var(--c-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
     .plan-stock-card { background: #fdf2f8; border: 1px dashed var(--c-main); border-radius: 12px; padding: 10px; margin-top: 8px; }
-    .btn {
-      width: 100%; padding: 12px; border-radius: 18px; border: none; font-size: 14.5px;
-      font-weight: 700; cursor: pointer; background: linear-gradient(135deg, var(--c-border), var(--c-main));
-      color: #fff; box-shadow: 0 4px 14px rgba(244, 114, 182, 0.35); margin-top: 8px;
-    }
-    .btn-secondary { background: #fff; color: var(--c-main); border: 1.5px solid var(--c-border); box-shadow: none; }
-    .agent-item-card {
-      background: #ffffff; border: 1px solid var(--c-border); border-radius: 14px;
-      padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
-    }
+    .btn { width: 100%; padding: 12px; border-radius: 18px; border: none; font-size: 14.5px; font-weight: 700; cursor: pointer; background: linear-gradient(135deg, var(--c-border), var(--c-main)); color: #fff; margin-top: 8px; }
+    .btn-secondary { background: #fff; color: var(--c-main); border: 1.5px solid var(--c-border); }
+    .agent-item-card { background: #fff; border: 1px solid var(--c-border); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -89,8 +46,8 @@
 <div class="container">
   <div class="card" id="loginBox">
     <div class="title">Admin Dashboard ♡ nongwastore</div>
-    <div class="field-group"><label class="field-label">email</label><input type="text" id="loginInputUser" class="input-box" placeholder="email"></div>
-    <div class="field-group"><label class="field-label">password</label><input type="password" id="loginInputPass" class="input-box" placeholder="password"></div>
+    <div class="field-group"><label class="field-label">email / username</label><input type="text" id="loginInputUser" class="input-box"></div>
+    <div class="field-group"><label class="field-label">password</label><input type="password" id="loginInputPass" class="input-box"></div>
     <button type="button" class="btn" onclick="handleLogin()">เข้าสู่ระบบแอดมิน ♡</button>
   </div>
 
@@ -113,7 +70,6 @@
         <div class="field-group"><label class="field-label">URL รูปโปรไฟล์</label><input type="text" id="cfgProfile" class="input-box"></div>
         <div class="field-group"><label class="field-label">URL LINE Officials</label><input type="text" id="cfgLineOa" class="input-box"></div>
         <div class="field-group"><label class="field-label">URL เพลง (.mp3)</label><input type="text" id="cfgMusic" class="input-box"></div>
-
         <hr class="section-divider">
         <div class="sub-title">แก้ไขเลขบัญชี & ข้อมูลหน้า Payment ♡</div>
         <div class="field-group"><label class="field-label">ชื่อธนาคาร</label><input type="text" id="cfgBankName" class="input-box"></div>
@@ -123,14 +79,12 @@
         <div class="field-group"><label class="field-label">คำโน้ตสลิป</label><input type="text" id="cfgSlipNote" class="input-box"></div>
         <div class="field-group"><label class="field-label">ข้อความกรอบแจ้งโน้ตสลิป</label><textarea id="cfgNoteArtText" class="textarea-box" style="font-family:monospace;"></textarea></div>
         <div class="field-group"><label class="field-label">เบอร์รับซอง TrueMoney Wallet</label><input type="text" id="cfgWalletPhone" class="input-box"></div>
-
         <hr class="section-divider">
         <div class="sub-title">ปุ่มรูปภาพ 4 ช่อง หน้า Home ♡</div>
         <div class="field-group"><label class="field-label">รูปปกช่องที่ 1</label><input type="text" id="cfgTile1Img" class="input-box"></div>
-        <div class="field-group"><label class="field-label">รูปปกช่องที่ 2</label><input type="text" id="cfgTile2Img" class="input-box"><input type="text" id="cfgTile2Link" class="input-box" style="margin-top:6px;"></div>
-        <div class="field-group"><label class="field-label">รูปปกช่องที่ 3</label><input type="text" id="cfgTile3Img" class="input-box"><input type="text" id="cfgTile3Link" class="input-box" style="margin-top:6px;"></div>
-        <div class="field-group"><label class="field-label">รูปปกช่องที่ 4</label><input type="text" id="cfgTile4Img" class="input-box"><input type="text" id="cfgTile4Link" class="input-box" style="margin-top:6px;"></div>
-
+        <div class="field-group"><label class="field-label">รูปปกช่องที่ 2 + ลิงก์</label><input type="text" id="cfgTile2Img" class="input-box"><input type="text" id="cfgTile2Link" class="input-box" style="margin-top:6px;"></div>
+        <div class="field-group"><label class="field-label">รูปปกช่องที่ 3 + ลิงก์</label><input type="text" id="cfgTile3Img" class="input-box"><input type="text" id="cfgTile3Link" class="input-box" style="margin-top:6px;"></div>
+        <div class="field-group"><label class="field-label">รูปปกช่องที่ 4 + ลิงก์</label><input type="text" id="cfgTile4Img" class="input-box"><input type="text" id="cfgTile4Link" class="input-box" style="margin-top:6px;"></div>
         <button type="button" class="btn" onclick="saveGeneralConfig()">บันทึกข้อมูลร้านค้า & เลขบัญชีทั้งหมด ♡</button>
       </div>
     </div>
@@ -139,7 +93,6 @@
       <div class="card">
         <div class="title">จัดการแอพ, แบบฟอร์มสต็อก & ราคาส่ง ♡</div>
         <div class="bulk-add-bar">
-          <span style="font-size:12.5px; font-weight:700; color:var(--c-deep);">เพิ่มกล่องแอพทีเดียว:</span>
           <button type="button" class="btn-mini" onclick="addBulkAppBoxes(1)">+1 แอพ</button>
           <button type="button" class="btn-mini" onclick="addBulkAppBoxes(3)">+3 แอพ</button>
           <button type="button" class="btn-mini" onclick="addBulkAppBoxes(5)">+5 แอพ</button>
@@ -159,7 +112,7 @@
 
     <div class="tab-content" id="tab-wallet">
       <div class="card">
-        <div class="title">เติมเครดิตแอดมิน & ลูกค้า ♡</div>
+        <div class="title">เติมเครดิตลูกค้า ♡</div>
         <div class="field-group"><label class="field-label">ชื่อผู้ใช้ (Username)</label><input type="text" id="targetUsername" class="input-box"></div>
         <div class="field-group"><label class="field-label">จำนวนเงิน (บาท)</label><input type="number" id="addBalanceAmount" class="input-box"></div>
         <button type="button" class="btn" onclick="adminAddBalance()">เติมเงินเข้าระบบ ♡</button>
@@ -202,18 +155,11 @@
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
-  const DB_SITE = "nongwa_site";
-  const DB_APPS = "nongwa_apps";
-  const DB_ORDERS = "nongwa_orders";
-  const DB_CLAIMS = "nongwa_claims";
-  const DB_USERS = "nongwa_users";
-
-  let adminUser = "nongshi";
-  let adminEmail = "wxrqsrz@gmail.com";
-  let adminPass = "wxrqsrz1234";
-  let appsEditData = [];
+  const DB_SITE = "nongwa_site", DB_APPS = "nongwa_apps", DB_ORDERS = "nongwa_orders", DB_CLAIMS = "nongwa_claims", DB_USERS = "nongwa_users";
+  const PUN_SONG_URL = "https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%A7%20%E0%B9%80%E0%B8%AB%E0%B8%A5%E0%B8%B7%E0%B8%AD%E0%B8%87%20%E0%B9%81%E0%B8%94%E0%B8%87%20(Get%20high)%20-%20PUN%2C%20THE%20TOYS%20(HQ%20Audio).mp3";
   const FORM_SEPARATOR = "\n===\n";
 
+  let adminUser = "", adminEmail = "", adminPass = "", appsEditData = [];
   const escapeHTML = s => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
   function showAdminToast(title, detail) {
@@ -228,22 +174,18 @@
   db.collection(DB_SITE).doc("admin").onSnapshot(doc => {
     if (!doc.exists) return;
     const d = doc.data();
-    if (d.username) adminUser = d.username;
-    if (d.email) adminEmail = d.email;
-    if (d.pass) adminPass = d.pass;
+    adminUser = d.username || ""; adminEmail = d.email || ""; adminPass = d.pass || "";
   });
 
   async function handleLogin() {
     const u = document.getElementById("loginInputUser").value.trim();
     const p = document.getElementById("loginInputPass").value.trim();
-    if ((u === adminUser || u === adminEmail) && p === adminPass) {
+    if (!adminPass) return alert("ยังไม่ได้ตั้งบัญชีแอดมินใน Firestore (nongwa_site/admin) ค่ะ");
+    if ((u === adminUser || (adminEmail && u === adminEmail)) && p === adminPass) {
       document.getElementById("loginBox").classList.add("hidden");
       document.getElementById("dashboardBox").classList.remove("hidden");
-      loadAllAdminData();
-      listenAgentsList();
-      listenClaimsAdmin();
-      listenOrdersAdminToast();
-    } else alert("email หรือ password ไม่ถูกต้องค่ะ ♡");
+      loadAllAdminData(); listenAgentsList(); listenClaimsAdmin(); listenOrdersAdminToast();
+    } else alert("ข้อมูลเข้าสู่ระบบไม่ถูกต้องค่ะ ♡");
   }
 
   function switchAdminTab(name, btnEl) {
@@ -256,17 +198,17 @@
   function loadAllAdminData() {
     db.collection(DB_SITE).doc("config").get().then(doc => {
       const d = doc.exists ? doc.data() : {};
-      document.getElementById("cfgShopName").value = d.shopName || "nongwastore ♡";
-      document.getElementById("cfgShopBio").value = d.shopBio || "";
+      document.getElementById("cfgShopName").value = d.shopName || "nongwastore";
+      document.getElementById("cfgShopBio").value = d.shopBio || "welcome to nongwastore ♡";
       document.getElementById("cfgBanner").value = d.bannerImg || "";
       document.getElementById("cfgProfile").value = d.profileImg || "";
       document.getElementById("cfgLineOa").value = d.lineOaUrl || "";
-      document.getElementById("cfgMusic").value = d.musicUrl || "https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%A7%20%E0%B9%80%E0%B8%AB%E0%B8%A5%E0%B8%B7%E0%B8%AD%E0%B8%87%20%E0%B9%81%E0%B8%94%E0%B8%87%20(Get%20high)%20-%20PUN%2C%20THE%20TOYS%20(HQ%20Audio).mp3";
+      document.getElementById("cfgMusic").value = d.musicUrl || PUN_SONG_URL;
       document.getElementById("cfgBankName").value = d.bankName || "kasikorn";
       document.getElementById("cfgBankAccount").value = d.bankAccount || "1921119751";
       document.getElementById("cfgBankHolder").value = d.bankAccountHolder || "ปรียาภัทร";
       document.getElementById("cfgBankArtText").value = d.bankArtText || "";
-      document.getElementById("cfgSlipNote").value = d.slipNote || "ตัวแทนโฮชิ";
+      document.getElementById("cfgSlipNote").value = d.slipNote || "nongwastore";
       document.getElementById("cfgNoteArtText").value = d.noteArtText || "";
       document.getElementById("cfgWalletPhone").value = d.walletPhone || "0839106388";
       document.getElementById("cfgTile1Img").value = d.tile1Img || "";
@@ -277,14 +219,10 @@
       document.getElementById("cfgTile4Img").value = d.tile4Img || "";
       document.getElementById("cfgTile4Link").value = d.tile4Link || "";
     });
-
     document.getElementById("newAdminUser").value = adminUser;
     document.getElementById("newAdminEmail").value = adminEmail;
-
     db.collection(DB_APPS).orderBy("order", "asc").get().then(snap => {
-      appsEditData = snap.empty
-        ? [{ name: "netflix", thumb: "https://files.catbox.moe/kszmeo.jpeg", desc: "", order: 0, plans: [{ name: "30 day", price: 105, agentPrice: 90, stock: [] }] }]
-        : snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      appsEditData = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       renderAppsEditor();
     });
   }
@@ -303,7 +241,6 @@
           <textarea class="textarea-box" style="font-family:monospace;font-size:12px;" oninput="updateStock(${aIdx},${pIdx},this.value)">${escapeHTML((p.stock||[]).join(FORM_SEPARATOR))}</textarea>
         </div>
       `).join("");
-
       const card = document.createElement("div");
       card.className = "app-admin-card";
       card.innerHTML = `
@@ -317,39 +254,23 @@
     });
   }
 
-  function updateStock(aIdx, pIdx, text) {
-    appsEditData[aIdx].plans[pIdx].stock = !text.trim() ? [] : text.split(/\n?===\n?/).map(s => s.trim()).filter(Boolean);
-  }
-  function addPlanToApp(aIdx) {
-    appsEditData[aIdx].plans.push({ name: "แพ็กเกจใหม่", price: 10, agentPrice: 8, stock: [] });
-    renderAppsEditor();
-  }
-  function addBulkAppBoxes(count) {
-    for (let i = 0; i < count; i++) {
-      appsEditData.push({ name: `แอพใหม่ ${appsEditData.length + 1}`, thumb: "https://files.catbox.moe/kszmeo.jpeg", desc: "", order: appsEditData.length, plans: [{ name: "30 day", price: 50, agentPrice: 40, stock: [] }] });
-    }
-    renderAppsEditor();
-  }
+  const updateStock = (aIdx, pIdx, text) => { appsEditData[aIdx].plans[pIdx].stock = !text.trim() ? [] : text.split(/\n?===\n?/).map(s => s.trim()).filter(Boolean); };
+  const addPlanToApp = aIdx => { appsEditData[aIdx].plans.push({ name: "แพ็กเกจใหม่", price: 10, agentPrice: 8, stock: [] }); renderAppsEditor(); };
+  const addBulkAppBoxes = count => { for (let i=0;i<count;i++) appsEditData.push({ name: `แอพใหม่ ${appsEditData.length+1}`, thumb: "", desc: "", order: appsEditData.length, plans: [{ name: "30 day", price: 50, agentPrice: 40, stock: [] }] }); renderAppsEditor(); };
 
   let firstOrderLoad = true;
   function listenOrdersAdminToast() {
     db.collection(DB_ORDERS).orderBy("createdAt", "desc").limit(1).onSnapshot(snap => {
       if (firstOrderLoad) { firstOrderLoad = false; return; }
-      snap.docChanges().forEach(ch => {
-        if (ch.type === "added") {
-          const o = ch.doc.data();
-          showAdminToast("มีออเดอร์ใหม่ ♡", `${o.username} | ${o.appName} (${o.planName}) ฿${o.price}`);
-        }
-      });
+      snap.docChanges().forEach(ch => { if (ch.type === "added") { const o = ch.doc.data(); showAdminToast("มีออเดอร์ใหม่ ♡", `${o.username} | ${o.appName} ฿${o.price}`); } });
     });
   }
 
   function listenClaimsAdmin() {
     db.collection(DB_CLAIMS).onSnapshot(snap => {
-      const box = document.getElementById("adminClaimsContainer");
       const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       document.getElementById("pendingClaimsCount").textContent = String(list.filter(x => x.status === "pending").length);
-      box.innerHTML = list.map(c => `
+      document.getElementById("adminClaimsContainer").innerHTML = list.map(c => `
         <div class="claim-admin-card">
           <strong>${escapeHTML(c.username)}</strong> — ${escapeHTML(c.product)}
           <div style="font-size:12px;margin:4px 0;">${escapeHTML(c.reason)}</div>
@@ -361,67 +282,41 @@
     });
   }
 
-  async function resolveCustomerClaim(claimId) {
-    const newCode = document.getElementById(`claimReplyCode_${claimId}`).value.trim();
-    const note = document.getElementById(`claimReplyNote_${claimId}`).value.trim();
+  async function resolveCustomerClaim(id) {
+    const newCode = document.getElementById(`claimReplyCode_${id}`).value.trim();
+    const note = document.getElementById(`claimReplyNote_${id}`).value.trim();
     if (!newCode) return alert("กรุณาวางรหัสเคลมใหม่ก่อนค่ะ ♡");
-    await db.collection(DB_CLAIMS).doc(claimId).update({ status: "resolved", replacementCode: newCode, adminNote: note });
+    await db.collection(DB_CLAIMS).doc(id).update({ status: "resolved", replacementCode: newCode, adminNote: note });
     alert("ส่งรหัสเคลมเรียบร้อยแล้วค่ะ ♡");
   }
 
   async function adminAddBalance() {
-    const uName = document.getElementById("targetUsername").value.trim();
-    const amount = parseFloat(document.getElementById("addBalanceAmount").value.trim());
-    if (!uName || !amount) return alert("กรอกข้อมูลให้ครบค่ะ ♡");
-    const ref = db.collection(DB_USERS).doc(uName);
-    const snap = await ref.get();
+    const u = document.getElementById("targetUsername").value.trim(), amt = parseFloat(document.getElementById("addBalanceAmount").value.trim());
+    const ref = db.collection(DB_USERS).doc(u), snap = await ref.get();
     if (!snap.exists) return alert("ไม่พบผู้ใช้นี้ค่ะ ♡");
-    await ref.update({ balance: Number(snap.data().balance || 0) + amount });
+    await ref.update({ balance: Number(snap.data().balance||0) + amt });
     alert("เติมเงินสำเร็จแล้วค่ะ ♡");
   }
 
-  async function grantAgentRole() {
-    const u = document.getElementById("targetAgentUsername").value.trim();
-    if (!u) return;
-    await db.collection(DB_USERS).doc(u).update({ role: "agent" });
-    alert("แต่งตั้งตัวแทนสำเร็จแล้วค่ะ ♡");
-  }
-
+  async function grantAgentRole() { const u = document.getElementById("targetAgentUsername").value.trim(); if (u) { await db.collection(DB_USERS).doc(u).update({ role: "agent" }); alert("แต่งตั้งตัวแทนสำเร็จค่ะ ♡"); } }
   function listenAgentsList() {
     db.collection(DB_USERS).where("role", "==", "agent").onSnapshot(snap => {
-      document.getElementById("agentsListContainer").innerHTML = snap.docs.map(doc => {
-        const d = doc.data();
-        return `<div class="agent-item-card"><span>${escapeHTML(d.username)}</span><button type="button" class="btn-mini" onclick="revokeAgentRole('${doc.id}')">ปลดยศ</button></div>`;
-      }).join("");
+      document.getElementById("agentsListContainer").innerHTML = snap.docs.map(doc => `<div class="agent-item-card"><span>${escapeHTML(doc.data().username)}</span><button type="button" class="btn-mini" onclick="db.collection(DB_USERS).doc('${doc.id}').update({role:'user'})">ปลดยศ</button></div>`).join("");
     });
-  }
-
-  async function revokeAgentRole(u) {
-    await db.collection(DB_USERS).doc(u).update({ role: "user" });
   }
 
   async function saveGeneralConfig() {
     await db.collection(DB_SITE).doc("config").set({
-      shopName: document.getElementById("cfgShopName").value.trim(),
-      shopBio: document.getElementById("cfgShopBio").value.trim(),
-      bannerImg: document.getElementById("cfgBanner").value.trim(),
-      profileImg: document.getElementById("cfgProfile").value.trim(),
-      lineOaUrl: document.getElementById("cfgLineOa").value.trim(),
-      musicUrl: document.getElementById("cfgMusic").value.trim(),
-      bankName: document.getElementById("cfgBankName").value.trim(),
-      bankAccount: document.getElementById("cfgBankAccount").value.trim(),
-      bankAccountHolder: document.getElementById("cfgBankHolder").value.trim(),
-      bankArtText: document.getElementById("cfgBankArtText").value,
-      slipNote: document.getElementById("cfgSlipNote").value.trim(),
-      noteArtText: document.getElementById("cfgNoteArtText").value,
-      walletPhone: document.getElementById("cfgWalletPhone").value.trim(),
-      tile1Img: document.getElementById("cfgTile1Img").value.trim(),
-      tile2Img: document.getElementById("cfgTile2Img").value.trim(),
-      tile2Link: document.getElementById("cfgTile2Link").value.trim(),
-      tile3Img: document.getElementById("cfgTile3Img").value.trim(),
-      tile3Link: document.getElementById("cfgTile3Link").value.trim(),
-      tile4Img: document.getElementById("cfgTile4Img").value.trim(),
-      tile4Link: document.getElementById("cfgTile4Link").value.trim(),
+      shopName: document.getElementById("cfgShopName").value.trim(), shopBio: document.getElementById("cfgShopBio").value.trim(),
+      bannerImg: document.getElementById("cfgBanner").value.trim(), profileImg: document.getElementById("cfgProfile").value.trim(),
+      lineOaUrl: document.getElementById("cfgLineOa").value.trim(), musicUrl: document.getElementById("cfgMusic").value.trim(),
+      bankName: document.getElementById("cfgBankName").value.trim(), bankAccount: document.getElementById("cfgBankAccount").value.trim(),
+      bankAccountHolder: document.getElementById("cfgBankHolder").value.trim(), bankArtText: document.getElementById("cfgBankArtText").value,
+      slipNote: document.getElementById("cfgSlipNote").value.trim(), noteArtText: document.getElementById("cfgNoteArtText").value,
+      walletPhone: document.getElementById("cfgWalletPhone").value.trim(), tile1Img: document.getElementById("cfgTile1Img").value.trim(),
+      tile2Img: document.getElementById("cfgTile2Img").value.trim(), tile2Link: document.getElementById("cfgTile2Link").value.trim(),
+      tile3Img: document.getElementById("cfgTile3Img").value.trim(), tile3Link: document.getElementById("cfgTile3Link").value.trim(),
+      tile4Img: document.getElementById("cfgTile4Img").value.trim(), tile4Link: document.getElementById("cfgTile4Link").value.trim(),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
     alert("บันทึกข้อมูลร้านค้าเรียบร้อยแล้วค่ะ ♡");
@@ -429,33 +324,22 @@
 
   async function saveAllApps() {
     const batch = db.batch();
-    const snap = await db.collection(DB_APPS).get();
-    snap.docs.forEach(d => batch.delete(d.ref));
-    appsEditData.forEach((app, idx) => {
-      batch.set(db.collection(DB_APPS).doc(`app_${idx}`), {
-        name: app.name, thumb: app.thumb, desc: app.desc || "", order: idx, plans: app.plans || []
-      });
-    });
+    (await db.collection(DB_APPS).get()).docs.forEach(d => batch.delete(d.ref));
+    appsEditData.forEach((app, idx) => batch.set(db.collection(DB_APPS).doc(`app_${idx}`), { name: app.name, thumb: app.thumb, desc: app.desc || "", order: idx, plans: app.plans || [] }));
     await batch.commit();
     alert("บันทึกแอพ & สต็อกเรียบร้อยแล้วค่ะ ♡");
   }
 
   async function updateAdminCredentials() {
-    const nu = document.getElementById("newAdminUser").value.trim();
-    const ne = document.getElementById("newAdminEmail").value.trim();
-    const np = document.getElementById("newAdminPass").value.trim();
+    const nu = document.getElementById("newAdminUser").value.trim(), ne = document.getElementById("newAdminEmail").value.trim(), np = document.getElementById("newAdminPass").value.trim();
     const payload = {};
-    if (nu) { payload.username = nu; adminUser = nu; }
-    if (ne) { payload.email = ne; adminEmail = ne; }
-    if (np) { payload.pass = np; adminPass = np; }
+    if (nu) payload.username = nu; if (ne) payload.email = ne; if (np) payload.pass = np;
     await db.collection(DB_SITE).doc("admin").set(payload, { merge: true });
+    document.getElementById("newAdminPass").value = "";
     alert("อัปเดตแอดมินเรียบร้อยแล้วค่ะ ♡");
   }
 
-  function logout() {
-    document.getElementById("dashboardBox").classList.add("hidden");
-    document.getElementById("loginBox").classList.remove("hidden");
-  }
+  function logout() { document.getElementById("dashboardBox").classList.add("hidden"); document.getElementById("loginBox").classList.remove("hidden"); }
 </script>
 </body>
 </html>
