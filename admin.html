@@ -10,7 +10,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
   <style>
-    :root { --c-border: #f7dce3; --c-main: #eb8fa6; --c-deep: #d46a86; --agent-gold: #d99b26; --card-bg: rgba(255,253,254,0.97); --text: #383034; }
+    :root { --c-border: #f7dce3; --c-main: #eb8fa6; --c-deep: #d46a86; --card-bg: rgba(255,253,254,0.97); --text: #383034; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Quicksand', 'Mitr', sans-serif; }
     body { background: radial-gradient(circle at top, #ffffff 0%, #fbf3f5 55%, #f6eef6 100%); color: var(--text); min-height: 100vh; padding: 20px 14px 60px; display: flex; justify-content: center; }
     .container { width: 100%; max-width: 500px; }
@@ -23,7 +23,7 @@
     .field-group { margin-bottom: 12px; }
     .field-label { font-size: 13px; font-weight: 600; margin-bottom: 4px; display: block; }
     .input-box, .textarea-box { width: 100%; padding: 11px 14px; border-radius: 14px; border: 1.5px solid var(--c-border); outline: none; font-size: 13.5px; background: #fff; }
-    .textarea-box { min-height: 76px; resize: vertical; }
+    .textarea-box { min-height: 70px; resize: vertical; }
     .nav-tabs { display: flex; gap: 4px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; }
     .nav-tabs::-webkit-scrollbar { display: none; }
     .tab-btn { flex-shrink: 0; padding: 9px 12px; border: none; border-radius: 16px; background: #fff; color: var(--text); font-weight: 600; cursor: pointer; border: 1px solid var(--c-border); font-size: 12.5px; }
@@ -33,14 +33,15 @@
 
     .app-selector-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
     .app-pill { flex-shrink: 0; padding: 8px 12px; border-radius: 16px; border: 1.5px solid var(--c-border); background: #fff; color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer; }
-    .app-pill.active { background: var(--c-soft); border-color: var(--c-main); color: var(--c-deep); }
+    .app-pill.active { background: #fdf4f6; border-color: var(--c-main); color: var(--c-deep); }
 
-    .btn-mini { border: 1.5px solid var(--c-border); background: #fff; color: var(--c-deep); border-radius: 12px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-mini { border: 1.5px solid var(--c-border); background: #fff; color: var(--c-deep); border-radius: 12px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .plan-card { background: #fff9fb; border: 1.5px dashed var(--c-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
     .plan-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .plan-row { display: flex; gap: 8px; margin-bottom: 8px; }
-    .stock-entry { background: #fff; border: 1px solid var(--c-border); border-radius: 14px; padding: 10px; margin-top: 8px; }
-    .stock-tools { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .plan-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .stock-entry { background: #fff; border: 1px solid var(--c-border); border-radius: 16px; padding: 12px; margin-top: 10px; }
+    .stock-entry-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .stock-pair-label { font-size: 12px; font-weight: 600; color: var(--text); margin: 6px 0 3px; display: block; }
     .img-picker-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
     .img-preview-mini { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; border: 1px solid var(--c-border); background: #fff9fb; flex-shrink: 0; }
 
@@ -220,6 +221,13 @@
     document.getElementById(`tab-${name}`).classList.add("active");
   }
 
+  function normalizeSets(plan) {
+    if (Array.isArray(plan.sets) && plan.sets.length) {
+      return plan.sets.map(s => ({ form: String(s.form || ""), itemData: String(s.itemData || "") }));
+    }
+    return (plan.stock || []).map(code => ({ form: "", itemData: String(code || "") }));
+  }
+
   function loadAllAdminData() {
     db.collection(DB_SITE).doc("config").get().then(doc => {
       const d = doc.exists ? doc.data() : {};
@@ -238,7 +246,11 @@
     document.getElementById("newAdminUser").value = adminUser; document.getElementById("newAdminEmail").value = adminEmail;
 
     db.collection(DB_APPS).orderBy("order", "asc").get().then(snap => {
-      appsEditData = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      appsEditData = snap.docs.map(doc => {
+        const d = doc.data();
+        const plans = (d.plans || []).map(p => ({ ...p, sets: normalizeSets(p) }));
+        return { id: doc.id, ...d, plans };
+      });
       if (!appsEditData.length) addApp(false);
       activeAppIdx = 0;
       renderPerAppEditor();
@@ -246,7 +258,13 @@
   }
 
   function addApp(rerender = true) {
-    appsEditData.push({ name: `แอพใหม่ ${appsEditData.length + 1}`, thumb: "", desc: "", order: appsEditData.length, plans: [{ name: "", price: 10, agentPrice: 0, stock: [] }] });
+    appsEditData.push({
+      name: `แอพใหม่ ${appsEditData.length + 1}`,
+      thumb: "",
+      desc: "",
+      order: appsEditData.length,
+      plans: [{ name: "", price: 10, agentPrice: 0, sets: [], stock: [] }]
+    });
     activeAppIdx = appsEditData.length - 1;
     if (rerender) renderPerAppEditor();
   }
@@ -266,19 +284,19 @@
 
     const app = appsEditData[activeAppIdx];
     const plans = app.plans || [];
+
     const plansHtml = plans.map((p, pIdx) => {
-      const stock = p.stock || [];
-      const entriesHtml = stock.map((code, sIdx) => `
+      const sets = p.sets || [];
+      const setsHtml = sets.map((s, sIdx) => `
         <div class="stock-entry">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <span style="font-size:11.5px;font-weight:700;color:var(--c-deep);">ชุดที่ ${sIdx + 1}</span>
-            <button type="button" class="btn-mini" onclick="removeStockEntry(${pIdx},${sIdx})">ลบชุด</button>
+          <div class="stock-entry-head">
+            <strong style="font-size:12.5px;color:var(--c-deep);">ชุดที่ ${sIdx + 1}</strong>
+            <button type="button" class="btn-mini" onclick="removeSet(${pIdx},${sIdx})">ลบชุด</button>
           </div>
-          <textarea class="textarea-box" style="font-family:monospace;font-size:12px;min-height:68px;" oninput="appsEditData[activeAppIdx].plans[${pIdx}].stock[${sIdx}]=this.value">${escapeHTML(code)}</textarea>
-          <div class="stock-tools">
-            <button type="button" class="btn-mini" onclick="copyText(appsEditData[activeAppIdx].plans[${pIdx}].stock[${sIdx}], 'คัดลอกเฉพาะข้อมูลสินค้าแล้ว ♡')">คัดลอกเฉพาะข้อมูลสินค้า</button>
-            <button type="button" class="btn-mini" onclick="addOnlyStockToEntry(${pIdx},${sIdx})">+ เพิ่มเฉพาะข้อมูลสินค้า</button>
-          </div>
+          <label class="stock-pair-label">ฟอร์ม</label>
+          <textarea class="textarea-box" style="font-family:monospace;font-size:12px;" placeholder="ใส่ฟอร์ม..." oninput="appsEditData[activeAppIdx].plans[${pIdx}].sets[${sIdx}].form=this.value">${escapeHTML(s.form || "")}</textarea>
+          <label class="stock-pair-label">เฉพาะข้อมูลสินค้า</label>
+          <textarea class="textarea-box" style="font-family:monospace;font-size:12px;" placeholder="ใส่เฉพาะข้อมูลสินค้า..." oninput="appsEditData[activeAppIdx].plans[${pIdx}].sets[${sIdx}].itemData=this.value">${escapeHTML(s.itemData || "")}</textarea>
         </div>
       `).join("");
 
@@ -293,15 +311,11 @@
             <input type="number" class="input-box" style="flex:1;" placeholder="ราคา" value="${p.price}" oninput="appsEditData[activeAppIdx].plans[${pIdx}].price=parseFloat(this.value)||0">
             <input type="number" class="input-box" style="flex:1;" placeholder="ราคาส่ง" value="${p.agentPrice||''}" oninput="appsEditData[activeAppIdx].plans[${pIdx}].agentPrice=parseFloat(this.value)||0">
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span style="font-size:12px;font-weight:700;">ชุดฟอร์มเต็ม & ข้อมูลสินค้า (${stock.length})</span>
-            <div class="stock-tools" style="margin-top:0;">
-              <button type="button" class="btn-mini" onclick="addStockEntry(${pIdx})">+ เพิ่มชุด</button>
-              <button type="button" class="btn-mini" onclick="addOnlyStockToPlan(${pIdx})">+ เพิ่มเฉพาะข้อมูลสินค้า</button>
-              <button type="button" class="btn-mini" onclick="copyAllStockInPlan(${pIdx})">คัดลอกทั้งหมด</button>
-            </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:12.5px;font-weight:700;">ชุดฟอร์มเต็ม & ข้อมูลสินค้า (${sets.length})</span>
+            <button type="button" class="btn-mini" onclick="addSet(${pIdx})">+ เพิ่มชุด</button>
           </div>
-          ${entriesHtml}
+          ${setsHtml}
         </div>
       `;
     }).join("");
@@ -329,37 +343,20 @@
     document.getElementById("appSelectorBar").innerHTML = appsEditData.map((app, i) => `<button type="button" class="app-pill ${i === activeAppIdx ? 'active' : ''}" onclick="activeAppIdx=${i};renderPerAppEditor();">${escapeHTML(app.name || `แอพ ${i+1}`)}</button>`).join("");
   }
 
-  function addPlan() { (appsEditData[activeAppIdx].plans = appsEditData[activeAppIdx].plans || []).push({ name: "", price: 10, agentPrice: 0, stock: [] }); renderPerAppEditor(); }
+  function addPlan() { (appsEditData[activeAppIdx].plans = appsEditData[activeAppIdx].plans || []).push({ name: "", price: 10, agentPrice: 0, sets: [], stock: [] }); renderPerAppEditor(); }
   function removePlan(pIdx) { appsEditData[activeAppIdx].plans.splice(pIdx, 1); renderPerAppEditor(); }
-  function addStockEntry(pIdx) { (appsEditData[activeAppIdx].plans[pIdx].stock = appsEditData[activeAppIdx].plans[pIdx].stock || []).push(""); renderPerAppEditor(); }
-  function removeStockEntry(pIdx, sIdx) { appsEditData[activeAppIdx].plans[pIdx].stock.splice(sIdx, 1); renderPerAppEditor(); }
 
-  function addOnlyStockToPlan(pIdx) {
-    const raw = prompt("วางข้อมูลสินค้าเฉพาะของแพ็กเกจนี้ (หลายชุดคั่นด้วย ===):");
-    if (!raw || !raw.trim()) return;
-    const items = raw.split(/\n?===\n?/).map(s => s.trim()).filter(Boolean);
-    if (!items.length) return;
+  function addSet(pIdx) {
     const plan = appsEditData[activeAppIdx].plans[pIdx];
-    plan.stock = [...(plan.stock || []), ...items];
+    plan.sets = plan.sets || [];
+    plan.sets.push({ form: "", itemData: "" });
     renderPerAppEditor();
-    showAdminToast("เพิ่มเฉพาะข้อมูลสินค้าแล้ว ♡", `เพิ่ม ${items.length} ชุด`);
   }
 
-  function addOnlyStockToEntry(pIdx, sIdx) {
-    const raw = prompt("วางข้อมูลสินค้าที่จะเพิ่มต่อในชุดนี้:");
-    if (!raw || !raw.trim()) return;
-    const cur = String(appsEditData[activeAppIdx].plans[pIdx].stock[sIdx] || "").trim();
-    appsEditData[activeAppIdx].plans[pIdx].stock[sIdx] = cur ? `${cur}\n${raw.trim()}` : raw.trim();
+  function removeSet(pIdx, sIdx) {
+    appsEditData[activeAppIdx].plans[pIdx].sets.splice(sIdx, 1);
     renderPerAppEditor();
-    showAdminToast("เพิ่มเฉพาะข้อมูลสินค้าแล้ว ♡", `อัปเดตชุดที่ ${sIdx + 1}`);
   }
-
-  function copyAllStockInPlan(pIdx) {
-    const txt = (appsEditData[activeAppIdx].plans[pIdx].stock || []).map(s => s.trim()).filter(Boolean).join("\n===\n");
-    if (!txt) return alert("ยังไม่มีข้อมูลสินค้าค่ะ");
-    copyText(txt, "คัดลอกข้อมูลสินค้าทั้งหมดแล้ว ♡");
-  }
-  function copyText(text, msg) { navigator.clipboard.writeText(text).then(() => showAdminToast("คัดลอกแล้ว ♡", msg)).catch(() => alert("คัดลอกไม่สำเร็จ")); }
 
   let firstOrderLoad = true;
   function listenOrdersAdminToast() {
@@ -415,7 +412,13 @@
     const keepIds = new Set(appsEditData.map((_, idx) => `app_${idx}`));
     existing.docs.forEach(d => { if (!keepIds.has(d.id)) batch.delete(d.ref); });
     appsEditData.forEach((app, idx) => {
-      const cleanedPlans = (app.plans || []).map(p => ({ ...p, stock: (p.stock || []).map(s => String(s).trim()).filter(Boolean) }));
+      const cleanedPlans = (app.plans || []).map(p => {
+        const sets = (p.sets || [])
+          .map(s => ({ form: String(s.form || "").trim(), itemData: String(s.itemData || "").trim() }))
+          .filter(s => s.form || s.itemData);
+        const stock = sets.map(s => (s.form && s.itemData) ? `${s.form}\n${s.itemData}` : (s.itemData || s.form));
+        return { name: p.name, price: p.price, agentPrice: p.agentPrice || 0, sets, stock };
+      });
       batch.set(db.collection(DB_APPS).doc(`app_${idx}`), { name: app.name, thumb: app.thumb, desc: app.desc || "", order: idx, plans: cleanedPlans }, { merge: true });
     });
     await batch.commit();
