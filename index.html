@@ -168,7 +168,40 @@
     .btn-main {
       width: 100%; background: linear-gradient(135deg, var(--accent-main), var(--accent-deep));
       color: #ffffff; border: none; padding: 11px; border-radius: 18px;
-      font-size: 13.5px; font-weight: 700; cursor: pointer;
+      font-size: 13.5px; font-weight: 700; cursor: pointer; margin-top: 6px;
+    }
+
+    .entry-card {
+      background: var(--bg-blush-light);
+      border: 1.5px dashed var(--border-blush);
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .entry-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-deep);
+      margin-bottom: 4px;
+    }
+
+    .product-info-preview {
+      background: #ffffff;
+      border: 1px solid var(--border-blush);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 6px;
+      user-select: text;
+    }
+
+    .copy-btn-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
     }
 
     .btn-copy-product {
@@ -176,24 +209,23 @@
       background: var(--accent-soft);
       border: 1.5px solid var(--accent-main);
       color: var(--accent-deep);
-      padding: 10px 12px;
-      border-radius: 16px;
-      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      margin-bottom: 8px;
     }
 
-    .product-info-preview {
-      background: var(--bg-blush-light);
-      border: 1.5px dashed var(--border-blush);
+    .btn-copy-form {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid var(--border-blush);
+      color: var(--text-main);
+      padding: 8px 10px;
       border-radius: 14px;
-      padding: 10px 12px;
       font-size: 12px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      margin-bottom: 10px;
-      user-select: text;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .order-history-card {
@@ -257,7 +289,7 @@
     </div>
   </div>
 
-  <!-- Modal เลือกแพ็กเกจ & คัดลอกเฉพาะข้อมูลสินค้า -->
+  <!-- Modal เลือกแพ็กเกจ & แสดงฟอร์มเต็ม + ข้อมูลสินค้าแยกปุ่ม -->
   <div class="app-modal" id="appDetailModal">
     <div class="app-modal-content">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -266,9 +298,7 @@
       </div>
       <div id="modalAppDesc" style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;"></div>
       <div id="modalPlansList"></div>
-
-      <div id="productInfoPreview" class="product-info-preview" style="display:none;"></div>
-      <button type="button" class="btn-copy-product" id="copyProductInfoBtn" onclick="copyCurrentProductInfo()">คัดลอกข้อมูลสินค้า</button>
+      <div id="entriesContainer"></div>
       <button type="button" class="btn-main" id="confirmBuyBtn" onclick="buySelectedPlan()">ยืนยันการสั่งซื้อ</button>
     </div>
   </div>
@@ -296,6 +326,14 @@
     let activeApp = null;
     let selectedPlanIdx = -1;
 
+    function escapeHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function toggleMusic() {
       const m = document.getElementById("bgMusic");
       if (m.paused) m.play().catch(() => {});
@@ -310,13 +348,13 @@
       if (tab === "history") loadOrderHistory();
     }
 
-    function copyText(text, btnEl) {
+    function copyText(text, btnEl, labelDone = "คัดลอกแล้ว ✓") {
       const val = String(text || "").trim();
-      if (!val) return alert("ยังไม่มีข้อมูลสินค้าค่ะ");
+      if (!val) return alert("ยังไม่มีข้อมูลในช่องนี้ค่ะ");
       const done = () => {
         if (!btnEl) return;
         const old = btnEl.textContent;
-        btnEl.textContent = "คัดลอกข้อมูลสินค้าแล้ว ✓";
+        btnEl.textContent = labelDone;
         setTimeout(() => { btnEl.textContent = old; }, 1400);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -339,32 +377,46 @@
       if (cb) cb();
     }
 
-    function getSelectedProductInfo() {
-      if (!activeApp) return "";
-      const plans = activeApp.plans || [];
-      if (selectedPlanIdx >= 0 && plans[selectedPlanIdx] && (plans[selectedPlanIdx].productInfo || "").trim()) {
-        return plans[selectedPlanIdx].productInfo.trim();
+    function getActiveEntries() {
+      if (!activeApp) return [];
+      const plan = (activeApp.plans || [])[selectedPlanIdx];
+      if (plan && Array.isArray(plan.entries) && plan.entries.length) {
+        return plan.entries;
       }
-      return (activeApp.productInfo || "").trim();
+      if (plan && ((plan.fullForm || "").trim() || (plan.productInfo || "").trim())) {
+        return [{ fullForm: plan.fullForm || "", productInfo: plan.productInfo || "" }];
+      }
+      if ((activeApp.fullForm || "").trim() || (activeApp.productInfo || "").trim()) {
+        return [{ fullForm: activeApp.fullForm || "", productInfo: activeApp.productInfo || "" }];
+      }
+      return [];
     }
 
-    function copyCurrentProductInfo() {
-      const info = getSelectedProductInfo();
-      copyText(info, document.getElementById("copyProductInfoBtn"));
-    }
-
-    function refreshProductInfoPreview() {
-      const info = getSelectedProductInfo();
-      const box = document.getElementById("productInfoPreview");
-      const btn = document.getElementById("copyProductInfoBtn");
-      if (info) {
-        box.textContent = info;
-        box.style.display = "block";
-        btn.disabled = false;
-      } else {
-        box.style.display = "none";
-        btn.disabled = true;
+    function renderEntries() {
+      const wrap = document.getElementById("entriesContainer");
+      const entries = getActiveEntries();
+      if (!entries.length) {
+        wrap.innerHTML = "";
+        return;
       }
+
+      wrap.innerHTML = entries.map((en, i) => `
+        <div class="entry-card">
+          ${entries.length > 1 ? `<div class="entry-label">ชุดที่ ${i + 1}</div>` : ""}
+          ${en.fullForm ? `
+            <div class="entry-label">ฟอร์มเต็ม</div>
+            <div class="product-info-preview">${escapeHtml(en.fullForm)}</div>
+          ` : ""}
+          ${en.productInfo ? `
+            <div class="entry-label">ข้อมูลสินค้า</div>
+            <div class="product-info-preview">${escapeHtml(en.productInfo)}</div>
+          ` : ""}
+          <div class="copy-btn-row">
+            <button type="button" class="btn-copy-form" onclick='copyText(${JSON.stringify(en.fullForm || "")}, this, "คัดลอกฟอร์มแล้ว ✓")'>คัดลอกฟอร์มเต็ม</button>
+            <button type="button" class="btn-copy-product" onclick='copyText(${JSON.stringify(en.productInfo || "")}, this, "คัดลอกข้อมูลแล้ว ✓")'>คัดลอกข้อมูลสินค้า</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     function renderCategories() {
@@ -395,10 +447,10 @@
 
       grid.innerHTML = list.map(app => `
         <div class="app-box-card" onclick="openAppModal('${app.id}')">
-          ${app.badge ? `<span class="tag-badge">${app.badge}</span>` : ""}
-          <img class="app-box-thumb" src="${app.thumb || "https://files.catbox.moe/vps7f3.jpeg"}" alt="${app.name}">
+          ${app.badge ? `<span class="tag-badge">${escapeHtml(app.badge)}</span>` : ""}
+          <img class="app-box-thumb" src="${escapeHtml(app.thumb || "https://files.catbox.moe/vps7f3.jpeg")}" alt="${escapeHtml(app.name)}">
           <div class="app-info-block">
-            <div class="app-box-name">${app.name || "สินค้า"}</div>
+            <div class="app-box-name">${escapeHtml(app.name || "สินค้า")}</div>
           </div>
         </div>
       `).join("");
@@ -416,12 +468,12 @@
 
       document.getElementById("modalPlansList").innerHTML = plans.map((pl, idx) => `
         <div class="plan-option-card ${idx === selectedPlanIdx ? "selected" : ""}" onclick="selectPlan(${idx})">
-          <strong>${pl.label || "แพ็กเกจ"}</strong>
+          <strong>${escapeHtml(pl.label || "แพ็กเกจ")}</strong>
           <span>฿${Number(pl.price || 0).toFixed(2)}</span>
         </div>
       `).join("");
 
-      refreshProductInfoPreview();
+      renderEntries();
       document.getElementById("appDetailModal").classList.add("open");
     }
 
@@ -430,7 +482,7 @@
       document.querySelectorAll(".plan-option-card").forEach((el, i) => {
         el.classList.toggle("selected", i === idx);
       });
-      refreshProductInfoPreview();
+      renderEntries();
     }
 
     function closeAppModal() {
@@ -441,7 +493,8 @@
       if (!activeApp) return;
       const plans = activeApp.plans || [];
       const plan = plans[selectedPlanIdx] || { label: "ทั่วไป", price: 0 };
-      const productInfo = getSelectedProductInfo();
+      const entries = getActiveEntries();
+      const first = entries[0] || { fullForm: "", productInfo: "" };
 
       const savedUser = JSON.parse(localStorage.getItem("nongwa_active_user") || "null");
       const username = (savedUser && savedUser.username) || "guest";
@@ -451,7 +504,8 @@
         appName: activeApp.name,
         planLabel: plan.label,
         price: Number(plan.price || 0),
-        productInfo,
+        fullForm: first.fullForm || "",
+        productInfo: first.productInfo || "",
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
 
@@ -472,9 +526,13 @@
 
       box.innerHTML = rows.map(o => `
         <div class="order-history-card">
-          <div style="font-weight:700; margin-bottom:4px;">${o.appName || "สินค้า"} - ${o.planLabel || ""}</div>
-          <div class="product-info-preview" style="${o.productInfo ? "" : "display:none;"}">${o.productInfo || ""}</div>
-          <button type="button" class="btn-copy-product" onclick='copyText(${JSON.stringify(o.productInfo || "")}, this)'>คัดลอกข้อมูลสินค้า</button>
+          <div style="font-weight:700; margin-bottom:6px;">${escapeHtml(o.appName || "สินค้า")} - ${escapeHtml(o.planLabel || "")}</div>
+          ${o.fullForm ? `<div class="entry-label">ฟอร์มเต็ม</div><div class="product-info-preview">${escapeHtml(o.fullForm)}</div>` : ""}
+          ${o.productInfo ? `<div class="entry-label">ข้อมูลสินค้า</div><div class="product-info-preview">${escapeHtml(o.productInfo)}</div>` : ""}
+          <div class="copy-btn-row">
+            <button type="button" class="btn-copy-form" onclick='copyText(${JSON.stringify(o.fullForm || "")}, this, "คัดลอกฟอร์มแล้ว ✓")'>คัดลอกฟอร์มเต็ม</button>
+            <button type="button" class="btn-copy-product" onclick='copyText(${JSON.stringify(o.productInfo || "")}, this, "คัดลอกข้อมูลแล้ว ✓")'>คัดลอกข้อมูลสินค้า</button>
+          </div>
         </div>
       `).join("");
     }
