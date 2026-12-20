@@ -10,26 +10,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
   <style>
     :root {
-      --c-lightest: #fffafd;
-      --c-soft: #fdf2f8;
-      --c-border: #fbcfe8;
-      --c-main: #f472b6;
-      --c-deep: #db2777;
-      --agent-gold: #f59e0b;
-      --agent-bg: #fffbeb;
-      --agent-border: #fde68a;
-      --admin-badge-bg: #eff6ff;
-      --admin-badge-color: #2563eb;
-      --text-pastel-dark: #2b2729;
-      --text-muted: #6e6468;
-      --glow-soft: 0 10px 28px rgba(244, 114, 182, 0.25);
-      --card-bg: rgba(255, 255, 255, 0.95);
+      --c-lightest: #fffdfd;
+      --c-soft: #fdf4f6;
+      --c-border: #f7dce3;
+      --c-main: #eb8fa6;
+      --c-deep: #d46a86;
+      --agent-gold: #d99b26;
+      --agent-bg: #fff9eb;
+      --agent-border: #f5dfb0;
+      --admin-badge-bg: #f3f5ff;
+      --admin-badge-color: #4f67c8;
+      --text-pastel-dark: #383034;
+      --text-muted: #7c6f75;
+      --glow-soft: 0 10px 28px rgba(235, 143, 166, 0.22);
+      --card-bg: rgba(255, 253, 254, 0.96);
     }
 
     * {
@@ -53,7 +52,7 @@
     }
 
     body {
-      background: radial-gradient(circle at top, #ffffff 0%, #fdf2f8 55%, #ede9fe 100%);
+      background: radial-gradient(circle at top, #ffffff 0%, #fbf3f5 55%, #f6eef6 100%);
       color: var(--text-pastel-dark);
       min-height: 100vh;
       display: flex;
@@ -70,86 +69,58 @@
       width: calc(100% - 24px); max-width: 420px; z-index: 99999999;
       display: flex; flex-direction: column; gap: 8px; pointer-events: none;
     }
-
     .live-toast-item {
-      background: rgba(255, 255, 255, 0.97); border: 1.5px solid var(--c-main);
-      border-radius: 20px; padding: 11px 15px; box-shadow: 0 8px 24px rgba(244, 114, 182, 0.32);
+      background: rgba(255, 253, 254, 0.98); border: 1.5px solid var(--c-main);
+      border-radius: 20px; padding: 11px 15px; box-shadow: 0 8px 24px rgba(235, 143, 166, 0.28);
       backdrop-filter: blur(12px); display: flex; align-items: center; gap: 10px;
       animation: toastSlideIn 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); pointer-events: auto;
     }
-
-    .live-toast-item.stock-alert { border-color: #a855f7; background: linear-gradient(135deg, #ffffff, #faf5ff); }
+    .live-toast-item.stock-alert { border-color: #c084fc; background: linear-gradient(135deg, #ffffff, #faf5ff); }
     .toast-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c-main); flex-shrink: 0; }
-    .live-toast-item.stock-alert .toast-dot { background: #a855f7; }
-
-    @keyframes toastSlideIn {
-      from { opacity: 0; transform: translateY(-16px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
+    .live-toast-item.stock-alert .toast-dot { background: #c084fc; }
+    @keyframes toastSlideIn { from { opacity: 0; transform: translateY(-16px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
     .top-header {
       display: flex; align-items: center; gap: 6px; background: var(--card-bg);
       border: 1.5px solid var(--c-border); border-radius: 30px; padding: 5px 8px;
       margin-bottom: 14px; box-shadow: var(--glow-soft); backdrop-filter: blur(12px);
     }
-
-    .menu-trigger-btn, .music-trigger-btn {
+    .menu-trigger-btn {
       width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%;
       border: 1.5px solid var(--c-border); background: #ffffff; color: var(--c-main);
-      font-size: 16px; display: flex; align-items: center; justify-content: center;
-      cursor: pointer; transition: transform 0.15s, background 0.2s;
+      font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .menu-trigger-btn:active, .music-trigger-btn:active { transform: scale(0.92); }
-    .music-trigger-btn.playing {
-      background: linear-gradient(135deg, var(--c-border), var(--c-main));
-      border-color: var(--c-deep); box-shadow: 0 0 14px rgba(244, 114, 182, 0.55);
-    }
-
-    .header-nav-scroll {
-      display: flex; align-items: center; gap: 4px; flex: 1;
-      overflow-x: auto; scrollbar-width: none; padding: 2px 0;
-    }
+    .header-nav-scroll { display: flex; align-items: center; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
     .header-nav-scroll::-webkit-scrollbar { display: none; }
-
     .nav-pill-btn {
       flex-shrink: 0; border: none; background: transparent; color: var(--text-muted);
-      font-size: 12px; font-weight: 600; padding: 7px 11px; border-radius: 20px;
-      cursor: pointer; white-space: nowrap;
+      font-size: 12px; font-weight: 600; padding: 7px 11px; border-radius: 20px; cursor: pointer; white-space: nowrap;
     }
     .nav-pill-btn.active {
       background: #ffffff; color: var(--c-main);
-      box-shadow: 0 2px 8px rgba(244, 114, 182, 0.3); border: 1px solid var(--c-border); font-weight: 700;
+      box-shadow: 0 2px 8px rgba(235, 143, 166, 0.25); border: 1px solid var(--c-border); font-weight: 700;
     }
 
     .side-drawer {
       position: fixed; top: 0; left: -290px; width: 280px; height: 100vh;
-      background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(16px); z-index: 999999;
-      box-shadow: 10px 0 35px rgba(0,0,0,0.15); transition: left 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+      background: rgba(255, 253, 254, 0.99); backdrop-filter: blur(16px); z-index: 999999;
+      box-shadow: 10px 0 35px rgba(0,0,0,0.12); transition: left 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
       display: flex; flex-direction: column; padding: 24px 18px; border-right: 2px solid var(--c-border); overflow-y: auto;
     }
     .side-drawer.open { left: 0; }
-
-    .drawer-overlay {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(4px); z-index: 999990; display: none;
-    }
+    .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.3); backdrop-filter: blur(4px); z-index: 999990; display: none; }
     .drawer-overlay.open { display: block; }
-
-    .drawer-header {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 16px; border-bottom: 1.5px dashed var(--c-border); padding-bottom: 12px;
-    }
+    .drawer-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 1.5px dashed var(--c-border); padding-bottom: 12px; }
     .drawer-close { background: none; border: none; font-size: 22px; color: var(--text-muted); cursor: pointer; }
 
     .user-profile-badge {
       background: linear-gradient(135deg, var(--c-soft), var(--c-lightest));
-      border: 1.5px solid var(--c-border); border-radius: 18px; padding: 12px;
-      margin-bottom: 14px; text-align: center;
+      border: 1.5px solid var(--c-border); border-radius: 18px; padding: 12px; margin-bottom: 14px; text-align: center;
     }
     .role-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-top: 4px; }
     .role-user { background: var(--c-soft); color: var(--c-main); border: 1px solid var(--c-border); }
     .role-agent { background: var(--agent-bg); color: var(--agent-gold); border: 1px solid var(--agent-border); }
-    .role-admin { background: var(--admin-badge-bg); color: var(--admin-badge-color); border: 1px solid #bfdbfe; }
+    .role-admin { background: var(--admin-badge-bg); color: var(--admin-badge-color); border: 1px solid #d5dcf7; }
     .user-wallet-val { font-size: 18px; font-weight: 700; color: var(--c-main); margin-top: 4px; }
 
     .drawer-nav-list { display: flex; flex-direction: column; gap: 9px; flex: 1; }
@@ -166,12 +137,11 @@
     .floating-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
     .float-item {
       position: absolute; bottom: -70px; width: 36px; height: 36px; object-fit: contain;
-      animation: floatMotion 12s linear infinite; opacity: 0.85;
+      animation: floatMotion 12s linear infinite; opacity: 0.8;
     }
     @keyframes floatMotion {
       0% { transform: translateY(0) rotate(0deg); opacity: 0; }
-      15% { opacity: 0.9; }
-      85% { opacity: 0.9; }
+      15% { opacity: 0.85; } 85% { opacity: 0.85; }
       100% { transform: translateY(-115vh) rotate(360deg); opacity: 0; }
     }
 
@@ -189,101 +159,53 @@
     .profile-wrap { position: relative; margin-top: -46px; text-align: center; }
     .profile-wrap img {
       width: 90px; height: 90px; border-radius: 50%; object-fit: cover;
-      border: 3.5px solid #ffffff; box-shadow: 0 6px 18px rgba(244, 114, 182, 0.35); background: #fff;
+      border: 3.5px solid #ffffff; box-shadow: 0 6px 18px rgba(235, 143, 166, 0.32); background: #fff;
     }
     .shop-name-title { font-size: 21px; font-weight: 700; color: var(--c-main); margin-top: 10px; text-align: center; }
-    .shop-bio-box {
-      font-size: 13px; color: var(--text-muted); margin-top: 6px;
-      line-height: 1.65; white-space: pre-line; text-align: center; padding: 0 10px;
-    }
+    .shop-bio-box { font-size: 13px; color: var(--text-muted); margin-top: 6px; line-height: 1.65; white-space: pre-line; text-align: center; padding: 0 10px; }
 
     .line-oa-btn {
       display: flex; align-items: center; justify-content: center; gap: 8px;
       background: linear-gradient(135deg, var(--c-border) 0%, var(--c-main) 100%);
       color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
       padding: 14px; border-radius: 20px; font-size: 14px; font-weight: 700; margin-top: 14px;
-      box-shadow: 0 6px 18px rgba(244, 114, 182, 0.32); border: 1.5px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 6px 18px rgba(235, 143, 166, 0.3); border: 1.5px solid rgba(255, 255, 255, 0.85);
     }
 
     .apps-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .app-box-card {
-      background: #ffffff; border: 1.5px solid var(--c-border); border-radius: 22px;
-      overflow: hidden; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-    }
-    .app-box-thumb { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; background: #fafafa; }
+    .app-box-card { background: #ffffff; border: 1.5px solid var(--c-border); border-radius: 22px; overflow: hidden; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+    .app-box-thumb { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; background: #faf5f7; }
     .app-box-name { font-size: 13.5px; font-weight: 700; text-align: center; padding: 10px 6px 12px; }
 
-    .app-modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(6px);
-      z-index: 9999999; display: none; align-items: center; justify-content: center; padding: 16px;
-    }
+    .app-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.42); backdrop-filter: blur(6px); z-index: 9999999; display: none; align-items: center; justify-content: center; padding: 16px; }
     .app-modal.open { display: flex; }
-    .app-modal-content {
-      background: #ffffff; width: 100%; max-width: 400px; border-radius: 28px;
-      padding: 22px 18px; border: 2px solid var(--c-border); max-height: 85vh; overflow-y: auto;
-    }
-    .plan-option-card {
-      border: 1.5px solid var(--c-border); border-radius: 16px; padding: 12px 14px;
-      margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
-    }
+    .app-modal-content { background: #ffffff; width: 100%; max-width: 400px; border-radius: 28px; padding: 22px 18px; border: 2px solid var(--c-border); max-height: 85vh; overflow-y: auto; }
+    .plan-option-card { border: 1.5px solid var(--c-border); border-radius: 16px; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .plan-option-card.selected { border-color: var(--c-main); background: var(--c-soft); }
 
-    .art-text-box {
-      background: #ffffff; border: 1.5px dashed var(--c-border); border-radius: 20px;
-      padding: 14px; font-family: monospace; font-size: 13px; line-height: 1.6;
-      white-space: pre; text-align: center; margin-bottom: 12px; overflow-x: auto;
-    }
-    .copy-pill-btn {
-      display: flex; align-items: center; justify-content: space-between; background: #ffffff;
-      border: 1.5px solid var(--c-border); border-radius: 16px; padding: 11px 16px;
-      margin-bottom: 8px; cursor: pointer; font-size: 13.5px; font-weight: 600;
-    }
+    .art-text-box { background: #ffffff; border: 1.5px dashed var(--c-border); border-radius: 20px; padding: 14px; font-family: monospace; font-size: 13px; line-height: 1.6; white-space: pre; text-align: center; margin-bottom: 12px; overflow-x: auto; }
+    .copy-pill-btn { display: flex; align-items: center; justify-content: space-between; background: #ffffff; border: 1.5px solid var(--c-border); border-radius: 16px; padding: 11px 16px; margin-bottom: 8px; cursor: pointer; font-size: 13.5px; font-weight: 600; }
 
-    .voucher-box-card {
-      background: #ffffff; border: 1.5px solid var(--c-border); border-radius: 20px;
-      padding: 16px; margin-top: 14px; margin-bottom: 8px;
-    }
-    .slip-uploader-box {
-      border: 2px dashed var(--c-main); border-radius: 22px; padding: 20px 14px;
-      text-align: center; background: #fff9fb; cursor: pointer; margin-top: 14px;
-    }
+    .voucher-box-card { background: #ffffff; border: 1.5px solid var(--c-border); border-radius: 20px; padding: 16px; margin-top: 14px; margin-bottom: 8px; }
+    .slip-uploader-box { border: 2px dashed var(--c-main); border-radius: 22px; padding: 20px 14px; text-align: center; background: #fff9fb; cursor: pointer; margin-top: 14px; }
 
-    .order-history-card {
-      background: #ffffff; border: 1.5px solid var(--c-border); border-radius: 20px;
-      padding: 16px; margin-bottom: 14px;
-    }
+    .order-history-card { background: #ffffff; border: 1.5px solid var(--c-border); border-radius: 20px; padding: 16px; margin-bottom: 14px; }
     .order-header-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
     .order-time-tag { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; display: block; }
-    .order-code-box {
-      background: #fffafc; border: 1.5px dashed var(--c-border); border-radius: 16px;
-      padding: 14px; font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; user-select: text;
-    }
+    .order-code-box { background: #fffafc; border: 1.5px dashed var(--c-border); border-radius: 16px; padding: 14px; font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; user-select: text; }
     .order-action-row { display: flex; gap: 8px; margin-top: 8px; }
-    .order-copy-code-btn {
-      flex: 1; background: #ffffff; border: 1.5px solid var(--c-border); border-radius: 14px;
-      padding: 8px; font-size: 12px; font-weight: 700; color: var(--c-main) !important; -webkit-text-fill-color: var(--c-main) !important; cursor: pointer;
-    }
+    .order-copy-code-btn { flex: 1; background: #ffffff; border: 1.5px solid var(--c-border); border-radius: 14px; padding: 8px; font-size: 12px; font-weight: 700; color: var(--c-main) !important; -webkit-text-fill-color: var(--c-main) !important; cursor: pointer; }
 
-    .btn-main {
-      width: 100%; background: linear-gradient(135deg, var(--c-border), var(--c-main));
-      color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; border: none;
-      padding: 13px; border-radius: 20px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px;
-    }
-    .input-field {
-      width: 100%; border: 1.5px solid var(--c-border); border-radius: 14px;
-      padding: 12px 14px; font-size: 13px; outline: none; margin-bottom: 10px; background: #ffffff;
-    }
-    .auth-toggle-link {
-      font-size: 12px; color: var(--c-main) !important; -webkit-text-fill-color: var(--c-main) !important;
-      text-align: center; cursor: pointer; margin-top: 10px; display: block; font-weight: 600;
-    }
+    .btn-main { width: 100%; background: linear-gradient(135deg, var(--c-border), var(--c-main)); color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; border: none; padding: 13px; border-radius: 20px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .input-field { width: 100%; border: 1.5px solid var(--c-border); border-radius: 14px; padding: 12px 14px; font-size: 13px; outline: none; margin-bottom: 10px; background: #ffffff; }
+    .auth-toggle-link { font-size: 12px; color: var(--c-main) !important; -webkit-text-fill-color: var(--c-main) !important; text-align: center; cursor: pointer; margin-top: 10px; display: block; font-weight: 600; }
   </style>
 </head>
 <body>
 
   <div class="live-toast-stack" id="liveToastStack"></div>
 
-  <!-- เพลง: เขียว เหลือง แดง (Get high) - PUN, THE TOYS (HQ Audio) -->
+  <!-- เพลงทำงานเบื้องหลัง (ไม่มีปุ่มโน้ตเพลงด้านบนขวา) -->
   <audio id="bgMusic" loop preload="auto" crossorigin="anonymous" src="https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%A7%20%E0%B9%80%E0%B8%AB%E0%B8%A5%E0%B8%B7%E0%B8%AD%E0%B8%87%20%E0%B9%81%E0%B8%94%E0%B8%87%20(Get%20high)%20-%20PUN%2C%20THE%20TOYS%20(HQ%20Audio).mp3"></audio>
 
   <div class="floating-layer" id="floatContainer"></div>
@@ -294,14 +216,12 @@
       <span style="font-weight:700; color:var(--c-main); font-size:16px;">nongwastore ♡</span>
       <button type="button" class="drawer-close" onclick="toggleDrawer(false)">✕</button>
     </div>
-
     <div class="user-profile-badge">
       <div id="drawerUserUsername" style="font-weight:700; font-size:14px;">ยังไม่ได้เข้าสู่ระบบ</div>
       <div id="drawerUserRole"></div>
       <div id="drawerUserEmail" style="font-size:11.5px; color:var(--text-muted); margin-top:2px;"></div>
       <div class="user-wallet-val" id="drawerUserBalance">฿0.00</div>
     </div>
-
     <div class="drawer-nav-list">
       <button type="button" class="drawer-nav-btn active" id="drawer-btn-profile" onclick="switchNavTab('profile')">home ♡</button>
       <button type="button" class="drawer-nav-btn" id="drawer-btn-apps" onclick="switchNavTab('apps')">apppremium ♡</button>
@@ -321,10 +241,8 @@
         <button type="button" class="nav-pill-btn" id="nav-btn-topup" onclick="switchNavTab('topup')">payment ♡</button>
         <button type="button" class="nav-pill-btn" id="nav-btn-history" onclick="switchNavTab('history')">ประวัติการสั่งซื้อ</button>
       </div>
-      <button type="button" class="music-trigger-btn" id="musicBtn" title="เขียว เหลือง แดง - PUN, THE TOYS" onclick="toggleMusic(event)">🎵</button>
     </div>
 
-    <!-- 1. แท็บ home (ไม่มี 4 ช่อง) -->
     <div class="tab-view active" id="tab-profile">
       <div class="glass-card">
         <div class="banner-wrap"><img id="bannerImg" src="" alt="Banner"></div>
@@ -335,7 +253,6 @@
       </div>
     </div>
 
-    <!-- 2. แท็บ apppremium -->
     <div class="tab-view" id="tab-apps">
       <div class="glass-card" style="padding-bottom:20px;">
         <h2 style="font-size:15px; font-weight:700; color:var(--c-main); text-align:center; margin-bottom:14px;">เลือกสินค้าที่ต้องการสั่งซื้อ ♡</h2>
@@ -343,23 +260,13 @@
       </div>
     </div>
 
-    <!-- 3. แท็บ payment ♡ -->
     <div class="tab-view" id="tab-topup">
       <div class="glass-card">
         <h2 style="font-size:16px; font-weight:700; color:var(--c-main); text-align:center; margin-bottom:12px;">payment ♡</h2>
-
         <div class="art-text-box" id="bankArtBox">kasikorn : 192-111-9751
 name : ปรียาภัทร</div>
-
         <div class="copy-pill-btn" onclick="copyCurrentBank()">
           <span style="font-weight:600;" id="bankDisplayLabel">kasikorn : 1921119751</span>
-          <span style="color:var(--c-main) !important; -webkit-text-fill-color:var(--c-main) !important; font-size:12px;">คัดลอก ♡</span>
-        </div>
-
-        <div class="art-text-box" style="margin-top:12px;" id="noteArtBox">กรุณาใส่โน้ตสลิปก่อนโอนเงินนะคะ ♡</div>
-
-        <div class="copy-pill-btn" onclick="copyCurrentNote()">
-          <span style="font-weight:600;" id="noteDisplayLabel">nongwastore</span>
           <span style="color:var(--c-main) !important; -webkit-text-fill-color:var(--c-main) !important; font-size:12px;">คัดลอก ♡</span>
         </div>
 
@@ -379,7 +286,6 @@ name : ปรียาภัทร</div>
       </div>
     </div>
 
-    <!-- 4. ประวัติการสั่งซื้อ -->
     <div class="tab-view" id="tab-history">
       <div class="glass-card">
         <h2 style="font-size:16px; font-weight:700; color:var(--c-main); text-align:center; margin-bottom:14px;">ประวัติการสั่งซื้อของคุณ ♡</h2>
@@ -457,35 +363,16 @@ name : ปรียาภัทร</div>
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
-    const DB_SITE = "nongwa_site";
-    const DB_APPS = "nongwa_apps";
-    const DB_ORDERS = "nongwa_orders";
-    const DB_USERS = "nongwa_users";
-    const DB_SLIPS = "nongwa_slips";
-    const DB_VOUCHERS = "nongwa_vouchers";
-
+    const DB_SITE = "nongwa_site", DB_APPS = "nongwa_apps", DB_ORDERS = "nongwa_orders", DB_USERS = "nongwa_users", DB_SLIPS = "nongwa_slips", DB_VOUCHERS = "nongwa_vouchers";
     const SLIP_API_KEY = "71b766f5-9f78-480c-b626-a64551f043e1";
     const PUN_SONG_URL = "https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%A7%20%E0%B9%80%E0%B8%AB%E0%B8%A5%E0%B8%B7%E0%B8%AD%E0%B8%87%20%E0%B9%81%E0%B8%94%E0%B8%87%20(Get%20high)%20-%20PUN%2C%20THE%20TOYS%20(HQ%20Audio).mp3";
 
-    let SHOP_WALLET_PHONE = "0839106388";
-    let currentBankAccount = "1921119751";
-    let currentBankName = "kasikorn";
-    let currentSlipNote = "nongwastore";
-
-    let currentUser = null;
-    let userData = { balance: 0, role: "user" };
-    let appsDataList = [];
-    let cachedOrdersList = [];
-    let activeAppModalData = null;
-    let selectedPlanIndex = -1;
-    let userUnsub = null, orderUnsub = null;
-    let musicUnlocked = false;
+    let SHOP_WALLET_PHONE = "0839106388", currentBankAccount = "1921119751", currentBankName = "kasikorn";
+    let currentUser = null, userData = { balance: 0, role: "user" }, appsDataList = [], cachedOrdersList = [];
+    let activeAppModalData = null, selectedPlanIndex = -1, userUnsub = null, orderUnsub = null, musicUnlocked = false;
 
     const escapeHTML = s => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-    const maskUsername = name => {
-      const s = String(name || "ลูกค้า");
-      return s.length <= 2 ? s[0] + "***" : s.slice(0, 2) + "***" + s.slice(-1);
-    };
+    const maskUsername = name => { const s = String(name || "ลูกค้า"); return s.length <= 2 ? s[0] + "***" : s.slice(0, 2) + "***" + s.slice(-1); };
 
     function showLiveToast(title, detail, type = "order") {
       const stack = document.getElementById("liveToastStack");
@@ -497,28 +384,12 @@ name : ปรียาภัทร</div>
     }
 
     const music = document.getElementById("bgMusic");
-    const musicBtn = document.getElementById("musicBtn");
-    const syncMusicBtn = () => {
-      const playing = !music.paused;
-      musicBtn.classList.toggle("playing", playing);
-      musicBtn.textContent = playing ? "⏸" : "🎵";
-    };
-    async function toggleMusic(e) {
-      if (e) e.stopPropagation();
-      if (!music.getAttribute("src")) { music.src = PUN_SONG_URL; music.load(); }
-      try {
-        if (music.paused) { music.muted = false; await music.play(); musicUnlocked = true; }
-        else music.pause();
-      } catch (_) {}
-      syncMusicBtn();
-    }
-    music.addEventListener("play", syncMusicBtn);
-    music.addEventListener("pause", syncMusicBtn);
     ["pointerdown", "touchstart", "click"].forEach(evt => {
       document.addEventListener(evt, () => {
         if (musicUnlocked) return;
+        if (!music.getAttribute("src")) music.src = PUN_SONG_URL;
         music.muted = false;
-        music.play().then(() => { musicUnlocked = true; syncMusicBtn(); }).catch(() => {});
+        music.play().then(() => { musicUnlocked = true; }).catch(() => {});
       }, { once: true, passive: true });
     });
 
@@ -526,7 +397,6 @@ name : ปรียาภัทร</div>
       document.getElementById("sideDrawer").classList.toggle("open", open);
       document.getElementById("drawerOverlay").classList.toggle("open", open);
     }
-
     function switchNavTab(tabName) {
       document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
       document.querySelectorAll(".nav-pill-btn").forEach(b => b.classList.remove("active"));
@@ -548,42 +418,32 @@ name : ปรียาภัทร</div>
     function switchToLogin() { closeRegisterModal(); openLoginModal(); }
 
     async function handleUserRegister() {
-      const username = document.getElementById("regUsername").value.trim();
-      const email = document.getElementById("regEmail").value.trim().toLowerCase();
-      const pass = document.getElementById("regPassword").value.trim();
+      const username = document.getElementById("regUsername").value.trim(), email = document.getElementById("regEmail").value.trim().toLowerCase(), pass = document.getElementById("regPassword").value.trim();
       if (!username || !email || !pass) return alert("กรุณากรอกข้อมูลให้ครบค่ะ ♡");
       const ref = db.collection(DB_USERS).doc(username);
       if ((await ref.get()).exists) return alert("ชื่อผู้ใช้นี้มีคนใช้แล้วค่ะ ♡");
       await ref.set({ username, email, password: pass, balance: 0, role: "user", createdAt: firebase.firestore.FieldValue.serverTimestamp() });
       const userObj = { username, email, docId: username };
       localStorage.setItem("nongwa_active_user", JSON.stringify(userObj));
-      onUserLoggedIn(userObj);
-      closeRegisterModal();
+      onUserLoggedIn(userObj); closeRegisterModal();
     }
 
     async function handleUserLogin() {
-      const username = document.getElementById("loginUsername").value.trim();
-      const pass = document.getElementById("loginPassword").value.trim();
+      const username = document.getElementById("loginUsername").value.trim(), pass = document.getElementById("loginPassword").value.trim();
       const snap = await db.collection(DB_USERS).doc(username).get();
       if (!snap.exists || snap.data().password !== pass) return alert("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้องค่ะ ♡");
       const d = snap.data();
       const userObj = { username: d.username, email: d.email || "", docId: d.username };
       localStorage.setItem("nongwa_active_user", JSON.stringify(userObj));
-      onUserLoggedIn(userObj);
-      closeLoginModal();
+      onUserLoggedIn(userObj); closeLoginModal();
     }
 
     async function handleDirectResetPassword() {
-      const username = document.getElementById("forgotUsername").value.trim();
-      const email = document.getElementById("forgotEmail").value.trim().toLowerCase();
-      const newPass = document.getElementById("forgotNewPass").value.trim();
-      const ref = db.collection(DB_USERS).doc(username);
-      const snap = await ref.get();
+      const username = document.getElementById("forgotUsername").value.trim(), email = document.getElementById("forgotEmail").value.trim().toLowerCase(), newPass = document.getElementById("forgotNewPass").value.trim();
+      const ref = db.collection(DB_USERS).doc(username), snap = await ref.get();
       if (!snap.exists || (snap.data().email || "").toLowerCase() !== email) return alert("ข้อมูลไม่ตรงกันค่ะ ♡");
       await ref.update({ password: newPass });
-      alert("เปลี่ยนรหัสผ่านใหม่เรียบร้อยแล้วค่ะ ♡");
-      closeForgotModal();
-      openLoginModal();
+      alert("เปลี่ยนรหัสผ่านใหม่เรียบร้อยแล้วค่ะ ♡"); closeForgotModal(); openLoginModal();
     }
 
     function onUserLoggedIn(userObj) {
@@ -591,10 +451,8 @@ name : ปรียาภัทร</div>
       document.getElementById("drawerUserUsername").textContent = userObj.username;
       document.getElementById("drawerUserEmail").textContent = userObj.email || "";
       const authBtn = document.getElementById("drawerAuthBtn");
-      authBtn.textContent = "ออกจากระบบ ♡";
-      authBtn.onclick = handleUserLogout;
+      authBtn.textContent = "ออกจากระบบ ♡"; authBtn.onclick = handleUserLogout;
       document.getElementById("drawerRegisterBtn").style.display = "none";
-
       if (userUnsub) userUnsub();
       userUnsub = db.collection(DB_USERS).doc(userObj.username).onSnapshot(doc => {
         if (!doc.exists) return;
@@ -613,13 +471,10 @@ name : ปรียาภัทร</div>
       currentUser = null; userData = { balance: 0, role: "user" };
       [userUnsub, orderUnsub].forEach(u => u && u());
       document.getElementById("drawerUserUsername").textContent = "ยังไม่ได้เข้าสู่ระบบ";
-      document.getElementById("drawerUserRole").innerHTML = "";
-      document.getElementById("drawerUserEmail").textContent = "";
-      document.getElementById("drawerUserBalance").textContent = "฿0.00";
+      document.getElementById("drawerUserRole").innerHTML = ""; document.getElementById("drawerUserEmail").textContent = ""; document.getElementById("drawerUserBalance").textContent = "฿0.00";
       const authBtn = document.getElementById("drawerAuthBtn");
       authBtn.textContent = "เข้าสู่ระบบ ♡"; authBtn.onclick = openLoginModal;
-      document.getElementById("drawerRegisterBtn").style.display = "flex";
-      toggleDrawer(false);
+      document.getElementById("drawerRegisterBtn").style.display = "flex"; toggleDrawer(false);
     }
 
     db.collection(DB_SITE).doc("config").onSnapshot(doc => {
@@ -630,29 +485,17 @@ name : ปรียาภัทร</div>
       if (d.bannerImg) document.getElementById("bannerImg").src = d.bannerImg;
       if (d.profileImg) document.getElementById("profileImg").src = d.profileImg;
       if (d.lineOaUrl) document.getElementById("lineOaLink").href = d.lineOaUrl;
-
       const targetMusic = (d.musicUrl || PUN_SONG_URL).trim();
-      if (targetMusic && music.src !== targetMusic) {
-        const wasPlaying = !music.paused;
-        music.src = targetMusic; music.load();
-        if (wasPlaying) music.play().catch(() => {});
-      }
-
+      if (targetMusic && music.src !== targetMusic) { const p = !music.paused; music.src = targetMusic; music.load(); if (p) music.play().catch(() => {}); }
       if (d.bankName) currentBankName = d.bankName;
       if (d.bankAccount) currentBankAccount = d.bankAccount;
-      if (d.slipNote) currentSlipNote = d.slipNote;
       if (d.walletPhone) { SHOP_WALLET_PHONE = d.walletPhone; document.getElementById("walletPhoneLabel").textContent = d.walletPhone; }
       if (d.bankArtText) document.getElementById("bankArtBox").textContent = d.bankArtText;
       document.getElementById("bankDisplayLabel").textContent = `${currentBankName} : ${currentBankAccount}`;
-      if (d.noteArtText) document.getElementById("noteArtBox").textContent = d.noteArtText;
-      document.getElementById("noteDisplayLabel").textContent = currentSlipNote;
     });
 
-    function copyText(text, msg) {
-      navigator.clipboard.writeText(text).then(() => showLiveToast("คัดลอกสำเร็จ ♡", msg || text)).catch(() => alert(msg || text));
-    }
+    function copyText(text, msg) { navigator.clipboard.writeText(text).then(() => showLiveToast("คัดลอกสำเร็จ ♡", msg || text)).catch(() => alert(msg || text)); }
     const copyCurrentBank = () => copyText(currentBankAccount, `คัดลอกเลขบัญชี ${currentBankName} (${currentBankAccount}) แล้ว ♡`);
-    const copyCurrentNote = () => copyText(currentSlipNote, `คัดลอกคำโน้ตสลิป "${currentSlipNote}" แล้ว ♡`);
 
     let isInitialAppsLoad = true;
     db.collection(DB_APPS).orderBy("order", "asc").onSnapshot(snap => {
@@ -675,12 +518,7 @@ name : ปรียาภัทร</div>
     let isInitialOrdersFeed = true;
     db.collection(DB_ORDERS).orderBy("createdAt", "desc").limit(1).onSnapshot(snap => {
       if (isInitialOrdersFeed) { isInitialOrdersFeed = false; return; }
-      snap.docChanges().forEach(ch => {
-        if (ch.type === "added") {
-          const o = ch.doc.data();
-          showLiveToast("มีลูกค้ากดสั่งซื้อสำเร็จ ♡", `คุณ ${maskUsername(o.username)} เพิ่งสั่งซื้อ ${o.appName} (${o.planName})`, "order");
-        }
-      });
+      snap.docChanges().forEach(ch => { if (ch.type === "added") { const o = ch.doc.data(); showLiveToast("มีลูกค้ากดสั่งซื้อสำเร็จ ♡", `คุณ ${maskUsername(o.username)} เพิ่งสั่งซื้อ ${o.appName} (${o.planName})`, "order"); } });
     });
 
     function openAppModal(idx) {
@@ -710,12 +548,10 @@ name : ปรียาภัทร</div>
       const btn = document.getElementById("confirmBuyBtn");
       btn.disabled = true; btn.textContent = "กำลังทำรายการ...";
       try {
-        const appRef = db.collection(DB_APPS).doc(activeAppModalData.id);
-        const userRef = db.collection(DB_USERS).doc(currentUser.username);
+        const appRef = db.collection(DB_APPS).doc(activeAppModalData.id), userRef = db.collection(DB_USERS).doc(currentUser.username);
         await db.runTransaction(async tx => {
           const [appSnap, userSnap] = await Promise.all([tx.get(appRef), tx.get(userRef)]);
-          const appDoc = appSnap.data(), userDoc = userSnap.data();
-          const plans = [...(appDoc.plans || [])], plan = plans[selectedPlanIndex];
+          const appDoc = appSnap.data(), userDoc = userSnap.data(), plans = [...(appDoc.plans || [])], plan = plans[selectedPlanIndex];
           if (!plan || !(plan.stock || []).length) throw new Error("สินค้าหมดสต็อกค่ะ");
           const isAgentOrAdmin = (userDoc.role === "agent" || userDoc.role === "admin");
           const price = Number((isAgentOrAdmin && plan.agentPrice > 0) ? plan.agentPrice : plan.price);
@@ -743,9 +579,7 @@ name : ปรียาภัทร</div>
             <div class="order-header-row"><span style="color:var(--c-main);">${escapeHTML(o.appName)} - ${escapeHTML(o.planName)}</span><span>฿${Number(o.price||0).toFixed(2)}</span></div>
             <span class="order-time-tag">${o.createdAt ? new Date(o.createdAt.seconds*1000).toLocaleString("th-TH") : "เพิ่งสั่งซื้อ"}</span>
             <div class="order-code-box">${escapeHTML(o.code)}</div>
-            <div class="order-action-row">
-              <button type="button" class="order-copy-code-btn" onclick="copyText(cachedOrdersList[${idx}].code, 'คัดลอกแล้วค่ะ ♡')">คัดลอกรหัส ♡</button>
-            </div>
+            <div class="order-action-row"><button type="button" class="order-copy-code-btn" onclick="copyText(cachedOrdersList[${idx}].code, 'คัดลอกแล้วค่ะ ♡')">คัดลอกรหัส ♡</button></div>
           </div>
         `).join("");
       });
@@ -757,18 +591,14 @@ name : ปรียาภัทร</div>
       if (!match) return alert("ลิงก์ซองไม่ถูกต้องค่ะ ♡");
       const voucherCode = match[1];
       if ((await db.collection(DB_VOUCHERS).doc(voucherCode).get()).exists) return alert("ซองนี้ถูกใช้งานไปแล้วค่ะ ♡");
-      const res = await fetch(`https://gift.truemoney.com/campaign/vouchers/${voucherCode}/redeem`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mobile: SHOP_WALLET_PHONE, voucher_hash: voucherCode })
-      });
+      const res = await fetch(`https://gift.truemoney.com/campaign/vouchers/${voucherCode}/redeem`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mobile: SHOP_WALLET_PHONE, voucher_hash: voucherCode }) });
       const data = await res.json();
       if (data?.status?.code !== "SUCCESS") return alert(data?.status?.message || "รับซองไม่สำเร็จค่ะ");
       const amount = parseFloat(data.data?.my_ticket?.amount_baht || 0);
       await db.collection(DB_VOUCHERS).doc(voucherCode).set({ username: currentUser.username, amount, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
       const userRef = db.collection(DB_USERS).doc(currentUser.username);
       await db.runTransaction(async tx => { const u = await tx.get(userRef); tx.update(userRef, { balance: Number((u.data()?.balance)||0) + amount }); });
-      document.getElementById("voucherInput").value = "";
-      alert(`รับซองสำเร็จ +฿${amount.toFixed(2)} ♡`);
+      document.getElementById("voucherInput").value = ""; alert(`รับซองสำเร็จ +฿${amount.toFixed(2)} ♡`);
     }
 
     async function handleSlipUpload(event) {
@@ -778,19 +608,14 @@ name : ปรียาภัทร</div>
       const titleEl = document.getElementById("slipBoxTitle");
       titleEl.textContent = "กำลังตรวจสอบสลิป...";
       try {
-        const fd = new FormData();
-        fd.append("files", file, file.name || "slip.jpg");
-        fd.append("apiKey", SLIP_API_KEY);
-        fd.append("log", "true");
+        const fd = new FormData(); fd.append("files", file, file.name || "slip.jpg"); fd.append("apiKey", SLIP_API_KEY); fd.append("log", "true");
         let result;
         try { const r = await fetch("/api/verify-slip", { method: "POST", body: fd }); if (r.ok) result = await r.json(); } catch (_) {}
         if (!result) {
           const dFd = new FormData(); dFd.append("files", file, file.name || "slip.jpg"); dFd.append("log", "true");
           result = await (await fetch("https://api.slipok.com/api/line/apikey/" + encodeURIComponent(SLIP_API_KEY), { method: "POST", body: dFd })).json();
         }
-        const slipData = result?.data;
-        const transRef = String(slipData?.transRef || slipData?.ref || "").trim();
-        const amount = Number(slipData?.amount || 0);
+        const slipData = result?.data, transRef = String(slipData?.transRef || slipData?.ref || "").trim(), amount = Number(slipData?.amount || 0);
         if (!transRef || amount <= 0) throw new Error("สลิปไม่ถูกต้องค่ะ ♡");
         if ((await db.collection(DB_SLIPS).doc(transRef).get()).exists) throw new Error("สลิปนี้ถูกใช้งานไปแล้วค่ะ ♡");
         await db.collection(DB_SLIPS).doc(transRef).set({ username: currentUser.username, amount, transRef, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
@@ -807,11 +632,8 @@ name : ปรียาภัทร</div>
     const floatContainer = document.getElementById("floatContainer");
     for (let i = 0; i < 8; i++) {
       const img = document.createElement("img");
-      img.src = "https://files.catbox.moe/mjiy0o.png";
-      img.className = "float-item";
-      img.style.left = (Math.random() * 90) + "vw";
-      img.style.animationDuration = (10 + Math.random() * 7) + "s";
-      img.style.animationDelay = (Math.random() * 8) + "s";
+      img.src = "https://files.catbox.moe/mjiy0o.png"; img.className = "float-item";
+      img.style.left = (Math.random() * 90) + "vw"; img.style.animationDuration = (10 + Math.random() * 7) + "s"; img.style.animationDelay = (Math.random() * 8) + "s";
       floatContainer.appendChild(img);
     }
   </script>
