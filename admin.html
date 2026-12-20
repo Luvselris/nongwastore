@@ -131,6 +131,14 @@
       margin-top: 8px;
     }
 
+    .info-item-card {
+      background: var(--bg-blush);
+      border: 1px solid var(--border-blush);
+      border-radius: 12px;
+      padding: 8px;
+      margin-top: 6px;
+    }
+
     .btn-main {
       width: 100%;
       padding: 12px 16px;
@@ -231,7 +239,7 @@
 
       <div class="card">
         <div class="card-title">
-          <span>2. สินค้า &amp; ข้อมูลสินค้า (สำหรับคัดลอก)</span>
+          <span>2. สินค้า (ฟอร์มเต็ม + ข้อมูลสินค้า แยกกัน)</span>
           <button type="button" class="btn-small" onclick="addProduct()">+ เพิ่มสินค้า</button>
         </div>
         <div id="productsEditor"></div>
@@ -275,6 +283,22 @@
 
     function setNote(msg) {
       document.getElementById("statusNote").textContent = msg || "";
+    }
+
+    function normalizeEntries(rawList, legacyFullForm, legacyInfo) {
+      if (Array.isArray(rawList) && rawList.length) {
+        return rawList.map(item => ({
+          fullForm: String(item.fullForm || ""),
+          productInfo: String(item.productInfo || "")
+        }));
+      }
+      if ((legacyFullForm && String(legacyFullForm).trim()) || (legacyInfo && String(legacyInfo).trim())) {
+        return [{
+          fullForm: String(legacyFullForm || ""),
+          productInfo: String(legacyInfo || "")
+        }];
+      }
+      return [];
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -391,6 +415,7 @@
       productsData = [];
       appsSnap.forEach(doc => {
         const d = doc.data();
+        const plans = Array.isArray(d.plans) ? d.plans : [];
         productsData.push({
           id: doc.id,
           name: d.name || "",
@@ -398,13 +423,18 @@
           badge: d.badge || "",
           thumb: d.thumb || "",
           desc: d.desc || "",
+          fullForm: d.fullForm || "",
           productInfo: d.productInfo || "",
-          plans: Array.isArray(d.plans) ? d.plans : []
+          plans: plans.map(pl => ({
+            label: pl.label || "",
+            price: Number(pl.price || 0),
+            entries: normalizeEntries(pl.entries, pl.fullForm, pl.productInfo)
+          }))
         });
       });
 
       renderProductsEditor();
-      setNote("พร้อมเลือกรูปจากในเครื่องและแก้ไขข้อมูลสินค้าค่ะ");
+      setNote("พร้อมแก้ไขฟอร์มเต็มและข้อมูลสินค้าแยกกันแล้วค่ะ");
     }
 
     function renderProductsEditor() {
@@ -417,20 +447,39 @@
       box.innerHTML = productsData.map((p, pIdx) => {
         const isDataUrl = String(p.thumb || "").startsWith("data:");
         const thumbUrlValue = isDataUrl ? "" : (p.thumb || "");
-        const plansHtml = (p.plans || []).map((pl, plIdx) => `
-          <div class="plan-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong style="font-size:12px;">แพ็กเกจที่ ${plIdx + 1}</strong>
-              <button type="button" class="btn-del" onclick="removePlan(${pIdx}, ${plIdx})">ลบ</button>
+        const plansHtml = (p.plans || []).map((pl, plIdx) => {
+          const entries = Array.isArray(pl.entries) ? pl.entries : [];
+          const entriesHtml = entries.map((en, eIdx) => `
+            <div class="info-item-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span style="font-size:11.5px; font-weight:700; color:var(--accent-deep);">ชุดที่ ${eIdx + 1}</span>
+                <button type="button" class="btn-del" onclick="removePlanEntry(${pIdx}, ${plIdx}, ${eIdx})">ลบชุด</button>
+              </div>
+              <label class="field-label">ฟอร์มเต็ม</label>
+              <textarea class="textarea-box" style="min-height:64px;" placeholder="ใส่ฟอร์มเต็มสำหรับชุดนี้" oninput="productsData[${pIdx}].plans[${plIdx}].entries[${eIdx}].fullForm = this.value">${escapeHtml(en.fullForm)}</textarea>
+              <label class="field-label">ข้อมูลสินค้า</label>
+              <textarea class="textarea-box" style="min-height:56px; margin-bottom:0;" placeholder="ใส่เฉพาะข้อมูลสินค้าสำหรับคัดลอก" oninput="productsData[${pIdx}].plans[${plIdx}].entries[${eIdx}].productInfo = this.value">${escapeHtml(en.productInfo)}</textarea>
             </div>
-            <div class="grid-2">
-              <input type="text" class="input-box" placeholder="ชื่อแพ็กเกจ เช่น 30 วัน" value="${escapeHtml(pl.label || "")}" oninput="productsData[${pIdx}].plans[${plIdx}].label = this.value">
-              <input type="number" class="input-box" placeholder="ราคา (บาท)" value="${escapeHtml(pl.price || 0)}" oninput="productsData[${pIdx}].plans[${plIdx}].price = Number(this.value || 0)">
+          `).join("");
+
+          return `
+            <div class="plan-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong style="font-size:12px;">แพ็กเกจที่ ${plIdx + 1}</strong>
+                <button type="button" class="btn-del" onclick="removePlan(${pIdx}, ${plIdx})">ลบแพ็กเกจ</button>
+              </div>
+              <div class="grid-2">
+                <input type="text" class="input-box" placeholder="ชื่อแพ็กเกจ เช่น 30 วัน" value="${escapeHtml(pl.label || "")}" oninput="productsData[${pIdx}].plans[${plIdx}].label = this.value">
+                <input type="number" class="input-box" placeholder="ราคา (บาท)" value="${escapeHtml(pl.price || 0)}" oninput="productsData[${pIdx}].plans[${plIdx}].price = Number(this.value || 0)">
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+                <span style="font-size:11.5px; font-weight:700; color:var(--text-muted);">ชุดฟอร์มเต็ม &amp; ข้อมูลสินค้า (${entries.length})</span>
+                <button type="button" class="btn-small" style="font-size:11px; padding:3px 9px;" onclick="addPlanEntry(${pIdx}, ${plIdx})">+ เพิ่มชุด</button>
+              </div>
+              ${entriesHtml}
             </div>
-            <label class="field-label">ข้อมูลสินค้าเฉพาะแพ็กเกจ (ใช้ปุ่มคัดลอกข้อมูลสินค้า)</label>
-            <textarea class="textarea-box" style="min-height:60px;" placeholder="ใส่ข้อมูลสินค้าเฉพาะแพ็กเกจนี้" oninput="productsData[${pIdx}].plans[${plIdx}].productInfo = this.value">${escapeHtml(pl.productInfo || "")}</textarea>
-          </div>
-        `).join("");
+          `;
+        }).join("");
 
         return `
           <div class="sub-card">
@@ -459,8 +508,11 @@
             <label class="field-label">รายละเอียดสินค้า</label>
             <textarea class="textarea-box" style="min-height:56px;" oninput="productsData[${pIdx}].desc = this.value">${escapeHtml(p.desc)}</textarea>
 
-            <label class="field-label" style="color:var(--accent-deep); font-weight:700;">ข้อมูลสินค้า (ปุ่มคัดลอกข้อมูลสินค้าในหน้าเว็บ)</label>
-            <textarea class="textarea-box" placeholder="ใส่เฉพาะข้อมูลสินค้าที่ต้องการให้กดคัดลอก" oninput="productsData[${pIdx}].productInfo = this.value">${escapeHtml(p.productInfo)}</textarea>
+            <label class="field-label" style="color:var(--accent-deep); font-weight:700;">ฟอร์มเต็ม (ค่าเริ่มต้นของสินค้า)</label>
+            <textarea class="textarea-box" placeholder="ใส่ฟอร์มเต็มของสินค้านี้" oninput="productsData[${pIdx}].fullForm = this.value">${escapeHtml(p.fullForm)}</textarea>
+
+            <label class="field-label" style="color:var(--accent-deep); font-weight:700;">ข้อมูลสินค้า (ค่าเริ่มต้นของสินค้า)</label>
+            <textarea class="textarea-box" placeholder="ใส่เฉพาะข้อมูลสินค้าสำหรับกดคัดลอก" oninput="productsData[${pIdx}].productInfo = this.value">${escapeHtml(p.productInfo)}</textarea>
 
             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
               <span style="font-size:12px; font-weight:700;">แพ็กเกจ</span>
@@ -495,8 +547,9 @@
         badge: "",
         thumb: "",
         desc: "",
+        fullForm: "",
         productInfo: "",
-        plans: [{ label: "1 เดือน", price: 0, productInfo: "" }]
+        plans: [{ label: "1 เดือน", price: 0, entries: [{ fullForm: "", productInfo: "" }] }]
       });
       renderProductsEditor();
     }
@@ -507,12 +560,29 @@
     }
 
     function addPlan(pIdx) {
-      productsData[pIdx].plans.push({ label: "", price: 0, productInfo: "" });
+      productsData[pIdx].plans.push({
+        label: "",
+        price: 0,
+        entries: [{ fullForm: "", productInfo: "" }]
+      });
       renderProductsEditor();
     }
 
     function removePlan(pIdx, plIdx) {
       productsData[pIdx].plans.splice(plIdx, 1);
+      renderProductsEditor();
+    }
+
+    function addPlanEntry(pIdx, plIdx) {
+      if (!Array.isArray(productsData[pIdx].plans[plIdx].entries)) {
+        productsData[pIdx].plans[plIdx].entries = [];
+      }
+      productsData[pIdx].plans[plIdx].entries.push({ fullForm: "", productInfo: "" });
+      renderProductsEditor();
+    }
+
+    function removePlanEntry(pIdx, plIdx, eIdx) {
+      productsData[pIdx].plans[plIdx].entries.splice(eIdx, 1);
       renderProductsEditor();
     }
 
@@ -544,12 +614,23 @@
             badge: (p.badge || "").trim(),
             thumb: (p.thumb || "").trim(),
             desc: (p.desc || "").trim(),
+            fullForm: (p.fullForm || "").trim(),
             productInfo: (p.productInfo || "").trim(),
-            plans: (p.plans || []).map(pl => ({
-              label: (pl.label || "").trim(),
-              price: Number(pl.price || 0),
-              productInfo: (pl.productInfo || "").trim()
-            }))
+            plans: (p.plans || []).map(pl => {
+              const cleanEntries = (pl.entries || [])
+                .map(en => ({
+                  fullForm: String(en.fullForm || "").trim(),
+                  productInfo: String(en.productInfo || "").trim()
+                }))
+                .filter(en => en.fullForm || en.productInfo);
+              return {
+                label: (pl.label || "").trim(),
+                price: Number(pl.price || 0),
+                entries: cleanEntries,
+                fullForm: cleanEntries[0]?.fullForm || "",
+                productInfo: cleanEntries[0]?.productInfo || ""
+              };
+            })
           });
         });
 
@@ -559,7 +640,7 @@
       } catch (err) {
         console.error(err);
         setNote("บันทึกไม่สำเร็จ: " + (err.message || ""));
-        alert("บันทึกไม่สำเร็จค่ะ (หากรูปใหญ่เกิน 1MB ให้ลดจำนวนรูปต่อครั้งค่ะ)");
+        alert("บันทึกไม่สำเร็จค่ะ (หากรูปใหญ่เกิน 1MB ให้ลดขนาด/จำนวนรูปต่อครั้งค่ะ)");
       } finally {
         btn.disabled = false;
         btn.textContent = "บันทึกข้อมูลทั้งหมด ♡";
